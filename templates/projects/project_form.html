@@ -1,39 +1,103 @@
 {% extends "layouts/base.html" %}
-{% load crispy_forms_tags static %}
+{% load static %}
 
 {% block title %}{{ title }} — LEONI{% endblock %}
 
-{% block extra_css %}
-<link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
-{% endblock %}
-
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-lg-9">
-    <div class="card card-soft">
-      <div class="card-body p-4">
-        <h1 class="h4 mb-1">{{ title }}</h1>
-        <p class="text-muted small mb-4">
-          Choose the <strong>workplace</strong> (continent → country → LEONI site)
-          and the <strong>team</strong> that will work on this project.
-          Tasks can only be assigned to these people.
-        </p>
-        <form method="post" novalidate>
-          {% csrf_token %}
-          {{ form|crispy }}
-          <div class="d-flex gap-2 mt-3">
-            <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
-            <a href="{% url 'projects:project_list' %}" class="btn btn-outline-secondary">Cancel</a>
-          </div>
-        </form>
-      </div>
-    </div>
+<div class="project-order">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">{{ title }}</h1>
   </div>
+
+  <form method="post" novalidate class="project-order-form">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <section class="order-section">
+      <h2 class="order-section-title">
+        <span class="order-section-icon" aria-hidden="true">✎</span>
+        Project Information
+      </h2>
+      <div class="row g-3">
+        <div class="col-md-4">
+          {% include "projects/_order_field.html" with field=form.name %}
+          {% include "projects/_order_field.html" with field=form.project_class %}
+          {% include "projects/_order_field.html" with field=form.project_type %}
+        </div>
+        <div class="col-md-4">
+          {% include "projects/_order_field.html" with field=form.confidentiality_project %}
+          {% include "projects/_order_field.html" with field=form.confidentiality_data %}
+          {% include "projects/_order_field.html" with field=form.complexity %}
+        </div>
+        <div class="col-md-4">
+          {% include "projects/_order_field.html" with field=form.account_name %}
+          {% include "projects/_order_field.html" with field=form.project_owner %}
+          {% include "projects/_order_field.html" with field=form.project_manager %}
+        </div>
+      </div>
+    </section>
+
+    <section class="order-section">
+      <h2 class="order-section-title">
+        <span class="order-section-icon" aria-hidden="true">✎</span>
+        Locations
+      </h2>
+      <div class="row g-3">
+        <div class="col-md-4">
+          {% include "projects/_order_field.html" with field=form.continent %}
+        </div>
+        <div class="col-md-4">
+          {% include "projects/_order_field.html" with field=form.country %}
+        </div>
+        <div class="col-md-4">
+          {% include "projects/_order_field.html" with field=form.work_location %}
+        </div>
+      </div>
+    </section>
+
+    <section class="order-section">
+      <h2 class="order-section-title">
+        <span class="order-section-icon" aria-hidden="true">☰</span>
+        Project Description
+      </h2>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          {% include "projects/_order_field.html" with field=form.initial_situation %}
+        </div>
+        <div class="col-lg-6">
+          {% include "projects/_order_field.html" with field=form.project_objectives %}
+        </div>
+      </div>
+    </section>
+
+    <section class="order-section">
+      <h2 class="order-section-title">
+        <span class="order-section-icon" aria-hidden="true">⚑</span>
+        Primary dates
+      </h2>
+      <div class="row g-3">
+        <div class="col-md-6">
+          {% include "projects/_order_field.html" with field=form.start_date %}
+        </div>
+        <div class="col-md-6">
+          {% include "projects/_order_field.html" with field=form.end_date %}
+        </div>
+      </div>
+    </section>
+
+    <div class="d-flex gap-2 mt-2 mb-4">
+      <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+      <a href="{% url 'projects:project_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
 <script src="{% static 'js/project_workplace.js' %}"></script>
-<script src="{% static 'js/members_multiselect.js' %}"></script>
 {% endblock %}

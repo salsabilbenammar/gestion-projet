@@ -40,7 +40,7 @@ class TaskSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {
                     'responsible': (
-                        'Le responsable doit faire partie de l’équipe sélectionnée pour ce projet.'
+                        'The responsible person must be part of this project team.'
                     )
                 }
             )
@@ -59,6 +59,9 @@ class ProjectSerializer(serializers.ModelSerializer):
             'name',
             'project_class',
             'project_type',
+            'confidentiality_project',
+            'confidentiality_data',
+            'complexity',
             'project_owner',
             'project_manager',
             'status',

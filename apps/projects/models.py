@@ -23,6 +23,20 @@ class Progress(models.TextChoices):
     P100 = '100%', '100%'
 
 
+class ConfidentialityLevel(models.TextChoices):
+    PUBLIC = 'public', _('Public')
+    INTERNAL = 'internal', _('Internal')
+    CONFIDENTIAL = 'confidential', _('Confidential')
+    STRICTLY_CONFIDENTIAL = 'strictly_confidential', _('Strictly confidential')
+
+
+class ProjectComplexity(models.TextChoices):
+    LOW = 'low', _('Low')
+    MEDIUM = 'medium', _('Medium')
+    HIGH = 'high', _('High')
+    VERY_HIGH = 'very_high', _('Very high')
+
+
 class Project(models.Model):
     """
     Project linked to a LEONI site (workplace) and a user team.
@@ -36,6 +50,27 @@ class Project(models.Model):
         choices=ProjectClass.choices,
     )
     project_type = models.CharField(_('type'), max_length=150, blank=True)
+    confidentiality_project = models.CharField(
+        _('confidentiality of project'),
+        max_length=30,
+        choices=ConfidentialityLevel.choices,
+        blank=True,
+        default='',
+    )
+    confidentiality_data = models.CharField(
+        _('confidentiality of project data'),
+        max_length=30,
+        choices=ConfidentialityLevel.choices,
+        blank=True,
+        default='',
+    )
+    complexity = models.CharField(
+        _('project complexity'),
+        max_length=20,
+        choices=ProjectComplexity.choices,
+        blank=True,
+        default='',
+    )
     project_owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

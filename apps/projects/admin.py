@@ -21,7 +21,15 @@ class ProjectAdmin(admin.ModelAdmin):
         'work_location',
         'project_manager',
     )
-    list_filter = ('status', 'project_class', 'continent', 'country', 'progress')
+    list_filter = (
+        'status',
+        'project_class',
+        'complexity',
+        'confidentiality_project',
+        'continent',
+        'country',
+        'progress',
+    )
     search_fields = ('name', 'account_name', 'project_type')
     autocomplete_fields = (
         'project_owner',

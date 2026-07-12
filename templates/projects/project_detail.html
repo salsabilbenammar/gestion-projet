@@ -13,7 +13,8 @@
   </div>
   <div class="d-flex gap-2 flex-wrap">
     {% if user.is_admin %}
-      <a href="{% url 'projects:task_create' project.pk %}" class="btn btn-success">+ Task</a>
+      <a href="{% url 'projects:project_tasks' project.pk %}" class="btn btn-success">+ Task</a>
+      <a href="{% url 'projects:stakeholder_analysis' project.pk %}" class="btn btn-outline-primary">Stakeholder Analysis</a>
       <a href="{% url 'projects:project_update' project.pk %}" class="btn btn-primary">Edit</a>
       <a href="{% url 'projects:project_delete' project.pk %}" class="btn btn-outline-danger">Delete</a>
     {% endif %}
@@ -29,6 +30,12 @@
         <dl class="row mb-0">
           <dt class="col-sm-5">Type</dt>
           <dd class="col-sm-7">{{ project.project_type|default:"—" }}</dd>
+          <dt class="col-sm-5">Confidentiality</dt>
+          <dd class="col-sm-7">{{ project.get_confidentiality_project_display|default:"—" }}</dd>
+          <dt class="col-sm-5">Data confidentiality</dt>
+          <dd class="col-sm-7">{{ project.get_confidentiality_data_display|default:"—" }}</dd>
+          <dt class="col-sm-5">Complexity</dt>
+          <dd class="col-sm-7">{{ project.get_complexity_display|default:"—" }}</dd>
           <dt class="col-sm-5">Owner</dt>
           <dd class="col-sm-7">{{ project.project_owner.full_name|default:"—" }}</dd>
           <dt class="col-sm-5">Manager</dt>

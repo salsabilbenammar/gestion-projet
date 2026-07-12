@@ -3,27 +3,16 @@ from django.contrib.auth import get_user_model
 
 from apps.organization.models import Continent, Country, WorkLocation
 
-from .models import Project, Task, Progress
+from .models import Project, Task
 
 User = get_user_model()
 
+ORDER_INPUT_CLASS = 'form-control order-input'
+ORDER_SELECT_CLASS = 'form-select order-input'
+
 
 class ProjectForm(forms.ModelForm):
-    """Create / edit project with workplace cascade + team."""
-
-    members = forms.ModelMultipleChoiceField(
-        queryset=User.objects.filter(is_active=True).order_by('last_name', 'first_name'),
-        widget=forms.SelectMultiple(
-            attrs={
-                'id': 'id_members',
-                'class': 'form-select js-members-select',
-                'data-placeholder': 'Select team members…',
-            }
-        ),
-        required=True,
-        label='Project team',
-        help_text='Click to open the list and select multiple people.',
-    )
+    """Project Order: core project fields (no team/status)."""
 
     class Meta:
         model = Project
@@ -31,42 +20,60 @@ class ProjectForm(forms.ModelForm):
             'name',
             'project_class',
             'project_type',
+            'confidentiality_project',
+            'confidentiality_data',
+            'complexity',
+            'account_name',
             'project_owner',
             'project_manager',
-            'status',
-            'start_date',
-            'end_date',
-            'account_name',
-            'progress',
-            'initial_situation',
-            'project_objectives',
             'continent',
             'country',
             'work_location',
-            'members',
+            'initial_situation',
+            'project_objectives',
+            'start_date',
+            'end_date',
         )
         widgets = {
-            'start_date': forms.DateInput(attrs={'type': 'date'}),
-            'end_date': forms.DateInput(attrs={'type': 'date'}),
-            'initial_situation': forms.Textarea(attrs={'rows': 3}),
-            'project_objectives': forms.Textarea(attrs={'rows': 3}),
+            'name': forms.TextInput(
+                attrs={
+                    'class': ORDER_INPUT_CLASS,
+                    'placeholder': '-Please enter a name-',
+                }
+            ),
+            'project_class': forms.Select(attrs={'class': ORDER_SELECT_CLASS}),
+            'project_type': forms.TextInput(attrs={'class': ORDER_INPUT_CLASS}),
+            'confidentiality_project': forms.Select(attrs={'class': ORDER_SELECT_CLASS}),
+            'confidentiality_data': forms.Select(attrs={'class': ORDER_SELECT_CLASS}),
+            'complexity': forms.Select(attrs={'class': ORDER_SELECT_CLASS}),
+            'account_name': forms.TextInput(attrs={'class': ORDER_INPUT_CLASS}),
+            'project_owner': forms.Select(attrs={'class': ORDER_SELECT_CLASS}),
+            'project_manager': forms.Select(attrs={'class': ORDER_SELECT_CLASS}),
+            'continent': forms.Select(attrs={'class': ORDER_SELECT_CLASS}),
+            'country': forms.Select(attrs={'class': ORDER_SELECT_CLASS}),
+            'work_location': forms.Select(attrs={'class': ORDER_SELECT_CLASS}),
+            'start_date': forms.DateInput(attrs={'type': 'date', 'class': ORDER_INPUT_CLASS}),
+            'end_date': forms.DateInput(attrs={'type': 'date', 'class': ORDER_INPUT_CLASS}),
+            'initial_situation': forms.Textarea(attrs={'rows': 6, 'class': ORDER_INPUT_CLASS}),
+            'project_objectives': forms.Textarea(attrs={'rows': 6, 'class': ORDER_INPUT_CLASS}),
         }
         labels = {
-            'name': 'Project name',
-            'project_class': 'Class',
-            'project_type': 'Type',
-            'project_owner': 'Project owner',
-            'project_manager': 'Project manager',
-            'status': 'Status',
-            'start_date': 'Start date',
-            'end_date': 'End date',
-            'account_name': 'Account name',
-            'progress': 'Progress',
-            'initial_situation': 'Initial situation',
-            'project_objectives': 'Objectives',
+            'name': 'Project Name',
+            'project_class': 'Project Class',
+            'project_type': 'Project Type',
+            'confidentiality_project': 'Confidentiality Of Project',
+            'confidentiality_data': 'Confidentiality Of Project Data',
+            'complexity': 'Project Complexity',
+            'account_name': 'Account Name',
+            'project_owner': 'Project Owner',
+            'project_manager': 'Program / Project Manager',
             'continent': 'Continent',
             'country': 'Country',
-            'work_location': 'LEONI site (workplace)',
+            'work_location': 'LEONI Site',
+            'initial_situation': 'Initial situation',
+            'project_objectives': 'Project Objectives (Targets)',
+            'start_date': 'Start date',
+            'end_date': 'End date',
         }
 
     def __init__(self, *args, **kwargs):
@@ -76,10 +83,11 @@ class ProjectForm(forms.ModelForm):
         self.fields['project_manager'].queryset = users
         self.fields['project_owner'].required = False
         self.fields['project_manager'].required = False
-        self.fields['members'].queryset = users
-        self.fields['members'].label_from_instance = (
-            lambda u: f'{u.full_name} ({u.email})'
-        )
+        self.fields['confidentiality_project'].required = False
+        self.fields['confidentiality_data'].required = False
+        self.fields['complexity'].required = False
+        self.fields['project_owner'].label_from_instance = lambda u: u.full_name
+        self.fields['project_manager'].label_from_instance = lambda u: u.full_name
 
         self.fields['continent'].queryset = Continent.objects.all()
         self.fields['continent'].required = False
@@ -113,7 +121,6 @@ class ProjectForm(forms.ModelForm):
         continent = cleaned.get('continent')
         country = cleaned.get('country')
         site = cleaned.get('work_location')
-        members = cleaned.get('members')
 
         if country and continent and country.continent_id != continent.id:
             self.add_error('country', 'The country must belong to the selected continent.')
@@ -125,8 +132,56 @@ class ProjectForm(forms.ModelForm):
         if country and not continent:
             cleaned['continent'] = country.continent
 
-        owner = cleaned.get('project_owner')
-        manager = cleaned.get('project_manager')
+        start = cleaned.get('start_date')
+        end = cleaned.get('end_date')
+        if start and end and end < start:
+            self.add_error('end_date', 'End date must be after start date.')
+        return cleaned
+
+
+class StakeholderAnalysisForm(forms.ModelForm):
+    """Team, status and progress for a project."""
+
+    members = forms.ModelMultipleChoiceField(
+        queryset=User.objects.filter(is_active=True).order_by('last_name', 'first_name'),
+        widget=forms.SelectMultiple(
+            attrs={
+                'id': 'id_members',
+                'class': 'form-select js-members-select',
+                'data-placeholder': 'Select team members…',
+            }
+        ),
+        required=True,
+        label='Project team',
+        help_text='Select the people who will work on this project.',
+    )
+
+    class Meta:
+        model = Project
+        fields = ('members', 'status', 'progress')
+        widgets = {
+            'status': forms.Select(attrs={'class': ORDER_SELECT_CLASS}),
+            'progress': forms.Select(attrs={'class': ORDER_SELECT_CLASS}),
+        }
+        labels = {
+            'status': 'Status',
+            'progress': 'Progress',
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        users = User.objects.filter(is_active=True).order_by('last_name', 'first_name')
+        self.fields['members'].queryset = users
+        self.fields['members'].label_from_instance = (
+            lambda u: f'{u.full_name} ({u.email})'
+        )
+
+    def clean(self):
+        cleaned = super().clean()
+        members = cleaned.get('members')
+        owner = self.instance.project_owner if self.instance else None
+        manager = self.instance.project_manager if self.instance else None
+
         if members is not None:
             member_list = list(members)
             member_ids = {u.pk for u in member_list}
@@ -136,11 +191,6 @@ class ProjectForm(forms.ModelForm):
             if manager and manager.pk not in member_ids:
                 member_list.append(manager)
             cleaned['members'] = member_list
-
-        start = cleaned.get('start_date')
-        end = cleaned.get('end_date')
-        if start and end and end < start:
-            self.add_error('end_date', 'End date must be after start date.')
         return cleaned
 
 
@@ -215,4 +265,3 @@ class TaskProgressForm(forms.ModelForm):
         model = Task
         fields = ('progress',)
         labels = {'progress': 'Progress (%)'}
-

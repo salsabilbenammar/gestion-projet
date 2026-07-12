@@ -5,6 +5,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}LEONI Project Hub{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block extra_css %}{% endblock %}
@@ -14,26 +17,96 @@
 {% if user.is_authenticated and user.is_admin %}
   <aside class="admin-sidebar">
     <div class="sidebar-brand">
-      <span class="sidebar-logo">LEONI</span>
-      <small>Admin Hub</small>
+      <div class="sidebar-brand-inner">
+        <span class="sidebar-logo">LEONI</span>
+        <span class="sidebar-tagline">Project Hub</span>
+      </div>
+      <div class="sidebar-accent" aria-hidden="true"></div>
     </div>
+
     <nav class="sidebar-nav">
-      <a href="{% url 'projects:project_list' %}" class="sidebar-link">Projects</a>
-      <a href="{% url 'projects:project_create' %}" class="sidebar-link">New project</a>
-      <a href="{% url 'accounts:user_list' %}" class="sidebar-link">Users</a>
-      <a href="{% url 'accounts:user_create' %}" class="sidebar-link">New user</a>
+      <p class="sidebar-group-label">Projects</p>
+      <a
+        href="{% url 'projects:project_list' %}"
+        class="sidebar-link{% if request.resolver_match.url_name == 'project_list' or request.resolver_match.url_name == 'project_detail' %} is-active{% endif %}"
+      >
+        <span class="sidebar-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </span>
+        Project Overview
+      </a>
+      <a
+        href="{% url 'projects:project_create' %}"
+        class="sidebar-link{% if request.resolver_match.url_name == 'project_create' or request.resolver_match.url_name == 'project_update' %} is-active{% endif %}"
+      >
+        <span class="sidebar-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        </span>
+        Project Order
+      </a>
+      <a
+        href="{% url 'projects:stakeholder_analysis_list' %}"
+        class="sidebar-link{% if 'stakeholder_analysis' in request.resolver_match.url_name %} is-active{% endif %}"
+      >
+        <span class="sidebar-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        Stakeholder Analysis
+      </a>
+      <a
+        href="{% url 'projects:task_list' %}"
+        class="sidebar-link{% if request.resolver_match.url_name == 'task_list' or request.resolver_match.url_name == 'project_tasks' or request.resolver_match.url_name == 'task_create' or request.resolver_match.url_name == 'task_update' or request.resolver_match.url_name == 'task_delete' or request.resolver_match.url_name == 'task_progress' %} is-active{% endif %}"
+      >
+        <span class="sidebar-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </span>
+        Tasks
+      </a>
+
+      <p class="sidebar-group-label">Administration</p>
+      <a
+        href="{% url 'accounts:user_list' %}"
+        class="sidebar-link{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_detail' %} is-active{% endif %}"
+      >
+        <span class="sidebar-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        Users
+      </a>
+      <a
+        href="{% url 'accounts:user_create' %}"
+        class="sidebar-link{% if request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' %} is-active{% endif %}"
+      >
+        <span class="sidebar-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        </span>
+        New user
+      </a>
     </nav>
+
     <div class="sidebar-footer">
-      <div class="sidebar-user">{{ user.full_name }}</div>
+      <div class="sidebar-user-card">
+        <div class="sidebar-avatar" aria-hidden="true">
+          {{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
+        </div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name">{{ user.full_name }}</div>
+          <div class="sidebar-user-role">Administrator</div>
+        </div>
+      </div>
       <form method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}
-        <button type="submit" class="btn btn-sm btn-outline-light w-100">Log out</button>
+        <button type="submit" class="sidebar-logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Log out
+        </button>
       </form>
     </div>
   </aside>
   <div class="admin-main">
     <header class="admin-topbar">
       <strong>Admin workspace</strong>
+      <span class="admin-topbar-badge">LEONI Wiring Systems</span>
     </header>
     <main class="admin-content">
 {% elif user.is_authenticated %}
@@ -41,7 +114,7 @@
     <div class="container">
       <a class="navbar-brand" href="{% url 'projects:project_list' %}">LEONI</a>
       <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-        <a class="nav-link" href="{% url 'projects:project_list' %}">Active projects</a>
+        <a class="nav-link" href="{% url 'projects:project_list' %}">Project Overview</a>
         <a class="nav-link" href="{% url 'accounts:profile' %}">My profile</a>
         <span class="nav-link disabled small">{{ user.full_name }}</span>
         <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">

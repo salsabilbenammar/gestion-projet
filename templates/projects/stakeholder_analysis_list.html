@@ -1,0 +1,69 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Stakeholder Analysis — LEONI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">Stakeholder Analysis</h1>
+    <p class="text-muted mb-0">Select a project to manage its team, status and progress.</p>
+  </div>
+</div>
+
+<div class="card card-soft">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Project</th>
+            <th>Owner</th>
+            <th>Manager</th>
+            <th>Status</th>
+            <th>Progress</th>
+            <th>Team</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for project in projects %}
+          <tr>
+            <td>{{ project.id }}</td>
+            <td>
+              <a href="{% url 'projects:project_detail' project.pk %}">{{ project.name }}</a>
+            </td>
+            <td>{{ project.project_owner.full_name|default:"—" }}</td>
+            <td>{{ project.project_manager.full_name|default:"—" }}</td>
+            <td>
+              {% if project.status == 'active' %}
+                <span class="badge text-bg-success">Active</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Archived</span>
+              {% endif %}
+            </td>
+            <td>{{ project.progress }}</td>
+            <td>{{ project.members.count }}</td>
+            <td class="text-end text-nowrap">
+              <a
+                href="{% url 'projects:stakeholder_analysis' project.pk %}"
+                class="btn btn-sm btn-primary"
+              >
+                Open analysis
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-4">
+              No projects yet.
+              <a href="{% url 'projects:project_create' %}">Create a Project Order</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -19,7 +19,7 @@
           {{ form|crispy }}
           <div class="d-flex gap-2 mt-3">
             <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
-            <a href="{% url 'projects:project_detail' project.pk %}" class="btn btn-outline-secondary">Cancel</a>
+            <a href="{% url 'projects:project_tasks' project.pk %}" class="btn btn-outline-secondary">Cancel</a>
           </div>
         </form>
       </div>

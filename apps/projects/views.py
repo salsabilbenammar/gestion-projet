@@ -1,3 +1,4 @@
+from django.db import models
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
@@ -13,7 +14,7 @@ from django.views.generic import (
 
 from apps.common.mixins import AdminRequiredMixin
 
-from .forms import ProjectForm, TaskForm, TaskProgressForm
+from .forms import ProjectForm, StakeholderAnalysisForm, TaskForm, TaskProgressForm
 from .models import Project, Task, ProjectStatus
 
 
@@ -59,15 +60,17 @@ class ProjectCreateView(AdminRequiredMixin, CreateView):
     model = Project
     form_class = ProjectForm
     template_name = 'projects/project_form.html'
-    success_url = reverse_lazy('projects:project_list')
 
     def form_valid(self, form):
         messages.success(self.request, 'Project created successfully.')
         return super().form_valid(form)
 
+    def get_success_url(self):
+        return reverse('projects:stakeholder_analysis', kwargs={'pk': self.object.pk})
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Create project'
+        context['title'] = 'Project Order'
         context['submit_label'] = 'Create'
         return context
 
@@ -103,6 +106,70 @@ class ProjectDeleteView(AdminRequiredMixin, DeleteView):
         return super().form_valid(form)
 
 
+class StakeholderAnalysisListView(AdminRequiredMixin, ListView):
+    """List projects to open Stakeholder Analysis for each one."""
+
+    model = Project
+    template_name = 'projects/stakeholder_analysis_list.html'
+    context_object_name = 'projects'
+    paginate_by = 20
+
+    def get_queryset(self):
+        return Project.objects.select_related(
+            'project_owner',
+            'project_manager',
+            'country',
+        ).prefetch_related('members')
+
+
+class StakeholderAnalysisView(AdminRequiredMixin, UpdateView):
+    model = Project
+    form_class = StakeholderAnalysisForm
+    template_name = 'projects/stakeholder_analysis.html'
+    context_object_name = 'project'
+
+    def get_success_url(self):
+        return reverse('projects:stakeholder_analysis_list')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Stakeholder analysis saved.')
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = 'Stakeholder Analysis'
+        context['submit_label'] = 'Save'
+        return context
+
+
+class TaskListView(AdminRequiredMixin, ListView):
+    """List projects to open tasks for each one."""
+
+    model = Project
+    template_name = 'projects/task_list.html'
+    context_object_name = 'projects'
+    paginate_by = 20
+
+    def get_queryset(self):
+        return Project.objects.annotate(
+            task_count=models.Count('tasks')
+        ).select_related('project_manager').order_by('-created_at')
+
+
+class ProjectTasksView(LoginRequiredMixin, DetailView):
+    """Tasks for a single project."""
+
+    model = Project
+    template_name = 'projects/project_tasks.html'
+    context_object_name = 'project'
+
+    def get_queryset(self):
+        qs = Project.objects.prefetch_related('tasks__responsible', 'members')
+        if not self.request.user.is_admin:
+            qs = qs.filter(status=ProjectStatus.ACTIVE)
+        return qs
+
+
 class TaskCreateView(AdminRequiredMixin, CreateView):
     model = Task
     form_class = TaskForm
@@ -118,7 +185,7 @@ class TaskCreateView(AdminRequiredMixin, CreateView):
         return kwargs
 
     def get_success_url(self):
-        return reverse('projects:project_detail', kwargs={'pk': self.project.pk})
+        return reverse('projects:project_tasks', kwargs={'pk': self.project.pk})
 
     def form_valid(self, form):
         messages.success(self.request, 'Task created.')
@@ -152,7 +219,7 @@ class TaskUpdateView(AdminRequiredMixin, UpdateView):
         return kwargs
 
     def get_success_url(self):
-        return reverse('projects:project_detail', kwargs={'pk': self.project.pk})
+        return reverse('projects:project_tasks', kwargs={'pk': self.project.pk})
 
     def form_valid(self, form):
         messages.success(self.request, 'Task updated.')
@@ -180,7 +247,7 @@ class TaskDeleteView(AdminRequiredMixin, DeleteView):
         return Task.objects.filter(project=self.project)
 
     def get_success_url(self):
-        return reverse('projects:project_detail', kwargs={'pk': self.project.pk})
+        return reverse('projects:project_tasks', kwargs={'pk': self.project.pk})
 
     def form_valid(self, form):
         messages.success(self.request, 'Task deleted.')
@@ -220,7 +287,7 @@ class TaskProgressUpdateView(LoginRequiredMixin, UpdateView):
         return task
 
     def get_success_url(self):
-        return reverse('projects:project_detail', kwargs={'pk': self.project.pk})
+        return reverse('projects:project_tasks', kwargs={'pk': self.project.pk})
 
     def form_valid(self, form):
         messages.success(self.request, 'Progress updated.')

@@ -1,11 +1,11 @@
 {% extends "layouts/base.html" %}
 
-{% block title %}Projects — LEONI{% endblock %}
+{% block title %}Project Overview — LEONI{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div>
-    <h1 class="h3 mb-1">{% if user.is_admin %}Projects{% else %}Active projects{% endif %}</h1>
+    <h1 class="h3 mb-1">Project Overview</h1>
     <p class="text-muted mb-0">
       {% if user.is_admin %}
         Full project and task management
@@ -15,7 +15,7 @@
     </p>
   </div>
   {% if user.is_admin %}
-    <a href="{% url 'projects:project_create' %}" class="btn btn-primary">+ New project</a>
+    <a href="{% url 'projects:project_create' %}" class="btn btn-primary">+ Create New Project</a>
   {% endif %}
 </div>
 
@@ -56,6 +56,8 @@
             <td class="text-end text-nowrap">
               <a href="{% url 'projects:project_detail' project.pk %}" class="btn btn-sm btn-outline-secondary">View</a>
               {% if user.is_admin %}
+                <a href="{% url 'projects:stakeholder_analysis' project.pk %}" class="btn btn-sm btn-outline-primary">Stakeholders</a>
+                <a href="{% url 'projects:project_tasks' project.pk %}" class="btn btn-sm btn-outline-primary">Tasks</a>
                 <a href="{% url 'projects:project_update' project.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
                 <a href="{% url 'projects:project_delete' project.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
               {% endif %}
@@ -66,7 +68,7 @@
             <td colspan="9" class="text-center text-muted py-4">
               No projects available.
               {% if user.is_admin %}
-                <a href="{% url 'projects:project_create' %}">Create the first one</a>
+                <a href="{% url 'projects:project_create' %}">Create a Project Order</a>
               {% endif %}
             </td>
           </tr>

@@ -1,0 +1,67 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Tasks — LEONI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">Tasks</h1>
+    <p class="text-muted mb-0">Select a project to manage its tasks.</p>
+  </div>
+</div>
+
+<div class="card card-soft">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Project</th>
+            <th>Manager</th>
+            <th>Status</th>
+            <th>Progress</th>
+            <th>Tasks</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for project in projects %}
+          <tr>
+            <td>{{ project.id }}</td>
+            <td>
+              <a href="{% url 'projects:project_detail' project.pk %}">{{ project.name }}</a>
+            </td>
+            <td>{{ project.project_manager.full_name|default:"—" }}</td>
+            <td>
+              {% if project.status == 'active' %}
+                <span class="badge text-bg-success">Active</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Archived</span>
+              {% endif %}
+            </td>
+            <td>{{ project.progress }}</td>
+            <td>{{ project.task_count }}</td>
+            <td class="text-end text-nowrap">
+              <a
+                href="{% url 'projects:project_tasks' project.pk %}"
+                class="btn btn-sm btn-primary"
+              >
+                Open tasks
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+              No projects yet.
+              <a href="{% url 'projects:project_create' %}">Create a Project Order</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
