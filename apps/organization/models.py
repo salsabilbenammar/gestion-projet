@@ -3,13 +3,13 @@ from django.utils.translation import gettext_lazy as _
 
 
 class Department(models.Model):
-    """Département : id, nom, et liste de postes associés."""
+    """Department with associated positions."""
 
-    name = models.CharField(_('nom'), max_length=150, unique=True)
+    name = models.CharField(_('name'), max_length=150, unique=True)
 
     class Meta:
-        verbose_name = _('département')
-        verbose_name_plural = _('départements')
+        verbose_name = _('department')
+        verbose_name_plural = _('departments')
         ordering = ['name']
 
     def __str__(self):
@@ -17,19 +17,19 @@ class Department(models.Model):
 
 
 class Poste(models.Model):
-    """Poste rattaché à un département."""
+    """Position linked to a department."""
 
-    name = models.CharField(_('nom'), max_length=255)
+    name = models.CharField(_('name'), max_length=255)
     department = models.ForeignKey(
         Department,
         on_delete=models.CASCADE,
         related_name='postes',
-        verbose_name=_('département'),
+        verbose_name=_('department'),
     )
 
     class Meta:
-        verbose_name = _('poste')
-        verbose_name_plural = _('postes')
+        verbose_name = _('position')
+        verbose_name_plural = _('positions')
         ordering = ['name']
         unique_together = [('department', 'name')]
 
@@ -38,9 +38,9 @@ class Poste(models.Model):
 
 
 class Continent(models.Model):
-    """Continent / région géographique."""
+    """Continent / geographic region."""
 
-    name = models.CharField(_('nom'), max_length=100, unique=True)
+    name = models.CharField(_('name'), max_length=100, unique=True)
 
     class Meta:
         verbose_name = _('continent')
@@ -52,9 +52,9 @@ class Continent(models.Model):
 
 
 class Country(models.Model):
-    """Pays rattaché à un continent."""
+    """Country linked to a continent."""
 
-    name = models.CharField(_('nom'), max_length=100)
+    name = models.CharField(_('name'), max_length=100)
     continent = models.ForeignKey(
         Continent,
         on_delete=models.CASCADE,
@@ -63,8 +63,8 @@ class Country(models.Model):
     )
 
     class Meta:
-        verbose_name = _('pays')
-        verbose_name_plural = _('pays')
+        verbose_name = _('country')
+        verbose_name_plural = _('countries')
         ordering = ['name']
         unique_together = [('continent', 'name')]
 
@@ -73,20 +73,20 @@ class Country(models.Model):
 
 
 class WorkLocation(models.Model):
-    """Site LEONI (lieu de travail)."""
+    """LEONI site (workplace)."""
 
-    company_name = models.CharField(_('entité'), max_length=255)
-    city = models.CharField(_('ville / site'), max_length=255)
+    company_name = models.CharField(_('entity'), max_length=255)
+    city = models.CharField(_('city / site'), max_length=255)
     country = models.ForeignKey(
         Country,
         on_delete=models.CASCADE,
         related_name='sites',
-        verbose_name=_('pays'),
+        verbose_name=_('country'),
     )
 
     class Meta:
-        verbose_name = _('lieu de travail')
-        verbose_name_plural = _('lieux de travail')
+        verbose_name = _('workplace')
+        verbose_name_plural = _('workplaces')
         ordering = ['country__name', 'city', 'company_name']
         unique_together = [('country', 'company_name', 'city')]
 

@@ -62,13 +62,13 @@ class ProjectCreateView(AdminRequiredMixin, CreateView):
     success_url = reverse_lazy('projects:project_list')
 
     def form_valid(self, form):
-        messages.success(self.request, 'Projet créé avec succès.')
+        messages.success(self.request, 'Project created successfully.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Créer un projet'
-        context['submit_label'] = 'Créer'
+        context['title'] = 'Create project'
+        context['submit_label'] = 'Create'
         return context
 
 
@@ -82,13 +82,13 @@ class ProjectUpdateView(AdminRequiredMixin, UpdateView):
         return reverse('projects:project_detail', kwargs={'pk': self.object.pk})
 
     def form_valid(self, form):
-        messages.success(self.request, 'Projet mis à jour.')
+        messages.success(self.request, 'Project updated.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Modifier le projet'
-        context['submit_label'] = 'Enregistrer'
+        context['title'] = 'Edit project'
+        context['submit_label'] = 'Save'
         return context
 
 
@@ -99,7 +99,7 @@ class ProjectDeleteView(AdminRequiredMixin, DeleteView):
     success_url = reverse_lazy('projects:project_list')
 
     def form_valid(self, form):
-        messages.success(self.request, 'Projet supprimé.')
+        messages.success(self.request, 'Project deleted.')
         return super().form_valid(form)
 
 
@@ -121,14 +121,14 @@ class TaskCreateView(AdminRequiredMixin, CreateView):
         return reverse('projects:project_detail', kwargs={'pk': self.project.pk})
 
     def form_valid(self, form):
-        messages.success(self.request, 'Tâche créée.')
+        messages.success(self.request, 'Task created.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['project'] = self.project
-        context['title'] = f'Nouvelle tâche — {self.project.name}'
-        context['submit_label'] = 'Créer'
+        context['title'] = f'New task — {self.project.name}'
+        context['submit_label'] = 'Create'
         return context
 
 
@@ -155,14 +155,14 @@ class TaskUpdateView(AdminRequiredMixin, UpdateView):
         return reverse('projects:project_detail', kwargs={'pk': self.project.pk})
 
     def form_valid(self, form):
-        messages.success(self.request, 'Tâche mise à jour.')
+        messages.success(self.request, 'Task updated.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['project'] = self.project
-        context['title'] = f'Modifier la tâche — {self.project.name}'
-        context['submit_label'] = 'Enregistrer'
+        context['title'] = f'Edit task — {self.project.name}'
+        context['submit_label'] = 'Save'
         return context
 
 
@@ -183,7 +183,7 @@ class TaskDeleteView(AdminRequiredMixin, DeleteView):
         return reverse('projects:project_detail', kwargs={'pk': self.project.pk})
 
     def form_valid(self, form):
-        messages.success(self.request, 'Tâche supprimée.')
+        messages.success(self.request, 'Task deleted.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
@@ -193,7 +193,7 @@ class TaskDeleteView(AdminRequiredMixin, DeleteView):
 
 
 class TaskProgressUpdateView(LoginRequiredMixin, UpdateView):
-    """Seul le responsable de la tâche peut modifier le pourcentage."""
+    """Only the task responsible can update the progress percentage."""
 
     model = Task
     form_class = TaskProgressForm
@@ -215,7 +215,7 @@ class TaskProgressUpdateView(LoginRequiredMixin, UpdateView):
         task = super().get_object(queryset)
         if not self.request.user.is_admin and task.responsible_id != self.request.user.id:
             raise PermissionDenied(
-                'Seul le responsable de cette tâche peut modifier l’avancement.'
+                'Only the person responsible for this task can update progress.'
             )
         return task
 
@@ -223,11 +223,11 @@ class TaskProgressUpdateView(LoginRequiredMixin, UpdateView):
         return reverse('projects:project_detail', kwargs={'pk': self.project.pk})
 
     def form_valid(self, form):
-        messages.success(self.request, 'Avancement mis à jour.')
+        messages.success(self.request, 'Progress updated.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['project'] = self.project
-        context['title'] = f'Avancement — {self.object.title}'
+        context['title'] = f'Progress — {self.object.title}'
         return context

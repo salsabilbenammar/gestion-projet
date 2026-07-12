@@ -111,7 +111,7 @@ ADMIN_LAST_NAME = os.getenv('ADMIN_LAST_NAME', 'LEONI')
 # ---------------------------------------------------------------------------
 # i18n / static
 # ---------------------------------------------------------------------------
-LANGUAGE_CODE = 'fr-fr'
+LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'Africa/Casablanca'
 USE_I18N = True
 USE_TZ = True

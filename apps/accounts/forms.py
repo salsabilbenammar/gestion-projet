@@ -7,12 +7,12 @@ from .models import User, Role
 
 
 class CascadeFormMixin:
-    """Cascades : département→poste et continent→pays→site."""
+    """Cascades: department→position and continent→country→site."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        # --- Département / poste ---
+        # --- Department / position ---
         self.fields['department'].queryset = Department.objects.all()
         self.fields['department'].required = False
         self.fields['poste'].required = False
@@ -23,12 +23,12 @@ class CascadeFormMixin:
         else:
             self.fields['poste'].queryset = Poste.objects.none()
 
-        # --- Continent / pays / site ---
+        # --- Continent / country / site ---
         self.fields['continent'].queryset = Continent.objects.all()
         self.fields['continent'].required = False
         self.fields['country'].required = False
         self.fields['work_location'].required = False
-        self.fields['work_location'].label = 'Site LEONI'
+        self.fields['work_location'].label = 'LEONI site'
 
         continent_id = self._posted_or_instance('continent')
         if continent_id:
@@ -58,7 +58,7 @@ class CascadeFormMixin:
         department = cleaned.get('department')
         poste = cleaned.get('poste')
         if poste and department and poste.department_id != department.id:
-            self.add_error('poste', 'Le poste doit appartenir au département sélectionné.')
+            self.add_error('poste', 'The position must belong to the selected department.')
         if poste and not department:
             cleaned['department'] = poste.department
 
@@ -67,9 +67,9 @@ class CascadeFormMixin:
         site = cleaned.get('work_location')
 
         if country and continent and country.continent_id != continent.id:
-            self.add_error('country', 'Le pays doit appartenir au continent sélectionné.')
+            self.add_error('country', 'The country must belong to the selected continent.')
         if site and country and site.country_id != country.id:
-            self.add_error('work_location', 'Le site doit appartenir au pays sélectionné.')
+            self.add_error('work_location', 'The site must belong to the selected country.')
         if site and not country:
             cleaned['country'] = site.country
             country = site.country
@@ -99,14 +99,16 @@ class UserCreateForm(CascadeFormMixin, UserCreationForm):
         )
         labels = {
             'email': 'Email',
-            'first_name': 'Prénom',
-            'last_name': 'Nom',
-            'department': 'Département',
-            'poste': 'Poste',
+            'first_name': 'First name',
+            'last_name': 'Last name',
+            'department': 'Department',
+            'poste': 'Position',
             'continent': 'Continent',
-            'country': 'Pays',
-            'work_location': 'Site LEONI',
-            'phone_number': 'Téléphone',
+            'country': 'Country',
+            'work_location': 'LEONI site',
+            'phone_number': 'Phone',
+            'password1': 'Password',
+            'password2': 'Password confirmation',
         }
 
     def save(self, commit=True):
@@ -134,20 +136,20 @@ class UserUpdateForm(CascadeFormMixin, forms.ModelForm):
         )
         labels = {
             'email': 'Email',
-            'first_name': 'Prénom',
-            'last_name': 'Nom',
-            'department': 'Département',
-            'poste': 'Poste',
+            'first_name': 'First name',
+            'last_name': 'Last name',
+            'department': 'Department',
+            'poste': 'Position',
             'continent': 'Continent',
-            'country': 'Pays',
-            'work_location': 'Site LEONI',
-            'phone_number': 'Téléphone',
-            'is_active': 'Actif',
+            'country': 'Country',
+            'work_location': 'LEONI site',
+            'phone_number': 'Phone',
+            'is_active': 'Active',
         }
 
 
 class ProfileUpdateForm(CascadeFormMixin, forms.ModelForm):
-    """L'utilisateur peut modifier uniquement certaines infos de son compte."""
+    """Users can update only some of their account fields."""
 
     class Meta:
         model = User
@@ -162,14 +164,14 @@ class ProfileUpdateForm(CascadeFormMixin, forms.ModelForm):
             'work_location',
         )
         labels = {
-            'first_name': 'Prénom',
-            'last_name': 'Nom',
-            'phone_number': 'Téléphone',
-            'department': 'Département',
-            'poste': 'Poste',
+            'first_name': 'First name',
+            'last_name': 'Last name',
+            'phone_number': 'Phone',
+            'department': 'Department',
+            'poste': 'Position',
             'continent': 'Continent',
-            'country': 'Pays',
-            'work_location': 'Site LEONI',
+            'country': 'Country',
+            'work_location': 'LEONI site',
         }
 
 
@@ -179,13 +181,13 @@ class EmailAuthenticationForm(forms.Form):
         widget=forms.EmailInput(
             attrs={
                 'class': 'form-control form-control-lg',
-                'placeholder': 'prenom.nom@leoni.com',
+                'placeholder': 'firstname.lastname@leoni.com',
                 'autocomplete': 'username',
             }
         ),
     )
     password = forms.CharField(
-        label='Mot de passe',
+        label='Password',
         widget=forms.PasswordInput(
             attrs={
                 'class': 'form-control form-control-lg',

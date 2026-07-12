@@ -1,6 +1,6 @@
 /**
- * Cascade workplace pour formulaire projet :
- * continent → pays → site LEONI
+ * Workplace cascade for the project form:
+ * continent → country → LEONI site
  */
 (function () {
   function fillSelect(selectEl, items, selectedId, labelFn) {

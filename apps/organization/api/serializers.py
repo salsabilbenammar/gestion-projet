@@ -22,7 +22,7 @@ class DepartmentWriteSerializer(serializers.ModelSerializer):
         child=serializers.CharField(max_length=255),
         write_only=True,
         required=False,
-        help_text='Liste des noms de postes à créer pour ce département.',
+        help_text='List of position names to create for this department.',
     )
 
     class Meta:

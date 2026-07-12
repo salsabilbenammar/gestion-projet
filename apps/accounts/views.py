@@ -44,17 +44,17 @@ class LoginView(View):
             user = authenticate(request, username=email, password=password)
             if user is not None and user.is_active:
                 login(request, user)
-                messages.success(request, f'Bienvenue {user.full_name}.')
+                messages.success(request, f'Welcome {user.full_name}.')
                 next_url = request.GET.get('next') or reverse('projects:project_list')
                 return redirect(next_url)
-            form.add_error(None, 'Email ou mot de passe incorrect.')
+            form.add_error(None, 'Invalid email or password.')
         return render(request, self.template_name, {'form': form})
 
 
 class LogoutView(LoginRequiredMixin, View):
     def post(self, request):
         logout(request)
-        messages.info(request, 'Vous êtes déconnecté.')
+        messages.info(request, 'You have been logged out.')
         return redirect('accounts:login')
 
     def get(self, request):
@@ -72,13 +72,13 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
         return self.request.user
 
     def form_valid(self, form):
-        messages.success(self.request, 'Profil mis à jour.')
+        messages.success(self.request, 'Profile updated.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Mon profil'
-        context['submit_label'] = 'Enregistrer'
+        context['title'] = 'My profile'
+        context['submit_label'] = 'Save'
         return context
 
 
@@ -116,13 +116,13 @@ class UserCreateView(AdminRequiredMixin, CreateView):
     success_url = reverse_lazy('accounts:user_list')
 
     def form_valid(self, form):
-        messages.success(self.request, 'Utilisateur créé avec succès (rôle User).')
+        messages.success(self.request, 'User created successfully (User role).')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Créer un utilisateur'
-        context['submit_label'] = 'Créer'
+        context['title'] = 'Create user'
+        context['submit_label'] = 'Create'
         return context
 
 
@@ -134,13 +134,13 @@ class UserUpdateView(AdminRequiredMixin, UpdateView):
     success_url = reverse_lazy('accounts:user_list')
 
     def form_valid(self, form):
-        messages.success(self.request, 'Utilisateur mis à jour avec succès.')
+        messages.success(self.request, 'User updated successfully.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Modifier un utilisateur'
-        context['submit_label'] = 'Enregistrer'
+        context['title'] = 'Edit user'
+        context['submit_label'] = 'Save'
         return context
 
 
@@ -151,5 +151,5 @@ class UserDeleteView(AdminRequiredMixin, DeleteView):
     success_url = reverse_lazy('accounts:user_list')
 
     def form_valid(self, form):
-        messages.success(self.request, 'Utilisateur supprimé avec succès.')
+        messages.success(self.request, 'User deleted successfully.')
         return super().form_valid(form)

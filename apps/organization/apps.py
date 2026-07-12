@@ -5,4 +5,4 @@ class OrganizationConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'apps.organization'
     label = 'organization'
-    verbose_name = 'Organisation'
+    verbose_name = 'Organization'

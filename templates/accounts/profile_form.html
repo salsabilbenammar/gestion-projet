@@ -10,15 +10,15 @@
       <div class="card-body p-4">
         <h1 class="h4 mb-1">{{ title }}</h1>
         <p class="text-muted small mb-4">
-          Mettez à jour vos informations personnelles et votre affectation.
-          L’email et le rôle ne sont pas modifiables ici.
+          Update your personal information and assignment.
+          Email and role cannot be changed here.
         </p>
         <form method="post" novalidate id="user-form">
           {% csrf_token %}
           {{ form|crispy }}
           <div class="d-flex gap-2 mt-3">
             <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
-            <a href="{% url 'projects:project_list' %}" class="btn btn-outline-secondary">Retour</a>
+            <a href="{% url 'projects:project_list' %}" class="btn btn-outline-secondary">Back</a>
           </div>
         </form>
       </div>

@@ -41,7 +41,7 @@ class PosteViewSet(viewsets.ModelViewSet):
 
 
 class ContinentViewSet(viewsets.ReadOnlyModelViewSet):
-    """GET /api/v1/continents/ — liste continents + pays."""
+    """GET /api/v1/continents/ — list continents + countries."""
 
     queryset = Continent.objects.prefetch_related('countries').all()
     serializer_class = ContinentSerializer

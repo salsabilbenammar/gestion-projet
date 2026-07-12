@@ -9,7 +9,7 @@ User = get_user_model()
 
 
 class ProjectForm(forms.ModelForm):
-    """Création / édition projet avec cascade workplace + équipe."""
+    """Create / edit project with workplace cascade + team."""
 
     members = forms.ModelMultipleChoiceField(
         queryset=User.objects.filter(is_active=True).order_by('last_name', 'first_name'),
@@ -17,12 +17,12 @@ class ProjectForm(forms.ModelForm):
             attrs={
                 'id': 'id_members',
                 'class': 'form-select js-members-select',
-                'data-placeholder': 'Choisir les membres de l’équipe…',
+                'data-placeholder': 'Select team members…',
             }
         ),
         required=True,
-        label='Équipe projet',
-        help_text='Cliquez pour ouvrir la liste et sélectionner plusieurs personnes.',
+        label='Project team',
+        help_text='Click to open the list and select multiple people.',
     )
 
     class Meta:
@@ -52,21 +52,21 @@ class ProjectForm(forms.ModelForm):
             'project_objectives': forms.Textarea(attrs={'rows': 3}),
         }
         labels = {
-            'name': 'Nom du projet',
-            'project_class': 'Classe',
+            'name': 'Project name',
+            'project_class': 'Class',
             'project_type': 'Type',
             'project_owner': 'Project owner',
             'project_manager': 'Project manager',
-            'status': 'Statut',
-            'start_date': 'Date début',
-            'end_date': 'Date fin',
+            'status': 'Status',
+            'start_date': 'Start date',
+            'end_date': 'End date',
             'account_name': 'Account name',
-            'progress': 'Avancement',
-            'initial_situation': 'Situation initiale',
-            'project_objectives': 'Objectifs',
+            'progress': 'Progress',
+            'initial_situation': 'Initial situation',
+            'project_objectives': 'Objectives',
             'continent': 'Continent',
-            'country': 'Pays',
-            'work_location': 'Site LEONI (workplace)',
+            'country': 'Country',
+            'work_location': 'LEONI site (workplace)',
         }
 
     def __init__(self, *args, **kwargs):
@@ -116,9 +116,9 @@ class ProjectForm(forms.ModelForm):
         members = cleaned.get('members')
 
         if country and continent and country.continent_id != continent.id:
-            self.add_error('country', 'Le pays doit appartenir au continent sélectionné.')
+            self.add_error('country', 'The country must belong to the selected continent.')
         if site and country and site.country_id != country.id:
-            self.add_error('work_location', 'Le site doit appartenir au pays sélectionné.')
+            self.add_error('work_location', 'The site must belong to the selected country.')
         if site and not country:
             cleaned['country'] = site.country
             country = site.country
@@ -140,12 +140,12 @@ class ProjectForm(forms.ModelForm):
         start = cleaned.get('start_date')
         end = cleaned.get('end_date')
         if start and end and end < start:
-            self.add_error('end_date', 'La date de fin doit être après la date de début.')
+            self.add_error('end_date', 'End date must be after start date.')
         return cleaned
 
 
 class TaskForm(forms.ModelForm):
-    """Tâche : responsable limité aux membres du projet."""
+    """Task: responsible must be a project member."""
 
     class Meta:
         model = Task
@@ -163,12 +163,12 @@ class TaskForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'rows': 3}),
         }
         labels = {
-            'title': 'Titre',
+            'title': 'Title',
             'description': 'Description',
-            'start_date': 'Date début',
-            'end_date': 'Date fin',
-            'progress': 'Avancement',
-            'responsible': 'Responsable',
+            'start_date': 'Start date',
+            'end_date': 'End date',
+            'progress': 'Progress',
+            'responsible': 'Responsible',
         }
 
     def __init__(self, *args, project=None, **kwargs):
@@ -187,7 +187,7 @@ class TaskForm(forms.ModelForm):
         if responsible and self.project:
             if not self.project.members.filter(pk=responsible.pk).exists():
                 raise forms.ValidationError(
-                    'Le responsable doit faire partie de l’équipe de ce projet.'
+                    'The responsible person must be part of this project team.'
                 )
         return responsible
 
@@ -196,7 +196,7 @@ class TaskForm(forms.ModelForm):
         start = cleaned.get('start_date')
         end = cleaned.get('end_date')
         if start and end and end < start:
-            self.add_error('end_date', 'La date de fin doit être après la date de début.')
+            self.add_error('end_date', 'End date must be after start date.')
         return cleaned
 
     def save(self, commit=True):
@@ -209,10 +209,10 @@ class TaskForm(forms.ModelForm):
 
 
 class TaskProgressForm(forms.ModelForm):
-    """Seul le responsable peut modifier le pourcentage d'avancement."""
+    """Only the responsible person can update progress percentage."""
 
     class Meta:
         model = Task
         fields = ('progress',)
-        labels = {'progress': 'Avancement (%)'}
+        labels = {'progress': 'Progress (%)'}
 

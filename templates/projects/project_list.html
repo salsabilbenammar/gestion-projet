@@ -1,21 +1,21 @@
 {% extends "layouts/base.html" %}
 
-{% block title %}Projets — LEONI{% endblock %}
+{% block title %}Projects — LEONI{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div>
-    <h1 class="h3 mb-1">{% if user.is_admin %}Projets{% else %}Projets actifs{% endif %}</h1>
+    <h1 class="h3 mb-1">{% if user.is_admin %}Projects{% else %}Active projects{% endif %}</h1>
     <p class="text-muted mb-0">
       {% if user.is_admin %}
-        Gestion complète des projets et tâches
+        Full project and task management
       {% else %}
-        Consultation des projets actifs et de leurs tâches
+        Browse active projects and their tasks
       {% endif %}
     </p>
   </div>
   {% if user.is_admin %}
-    <a href="{% url 'projects:project_create' %}" class="btn btn-primary">+ Nouveau projet</a>
+    <a href="{% url 'projects:project_create' %}" class="btn btn-primary">+ New project</a>
   {% endif %}
 </div>
 
@@ -26,13 +26,13 @@
         <thead>
           <tr>
             <th>ID</th>
-            <th>Nom</th>
-            <th>Classe</th>
-            <th>Statut</th>
-            <th>Avancement</th>
-            <th>Pays</th>
+            <th>Name</th>
+            <th>Class</th>
+            <th>Status</th>
+            <th>Progress</th>
+            <th>Country</th>
             <th>Site</th>
-            <th>Équipe</th>
+            <th>Team</th>
             <th class="text-end">Actions</th>
           </tr>
         </thead>
@@ -54,19 +54,19 @@
             <td>{{ project.work_location|default:"—" }}</td>
             <td>{{ project.members.count }}</td>
             <td class="text-end text-nowrap">
-              <a href="{% url 'projects:project_detail' project.pk %}" class="btn btn-sm btn-outline-secondary">Voir</a>
+              <a href="{% url 'projects:project_detail' project.pk %}" class="btn btn-sm btn-outline-secondary">View</a>
               {% if user.is_admin %}
-                <a href="{% url 'projects:project_update' project.pk %}" class="btn btn-sm btn-outline-primary">Modifier</a>
-                <a href="{% url 'projects:project_delete' project.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                <a href="{% url 'projects:project_update' project.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                <a href="{% url 'projects:project_delete' project.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
               {% endif %}
             </td>
           </tr>
           {% empty %}
           <tr>
             <td colspan="9" class="text-center text-muted py-4">
-              Aucun projet disponible.
+              No projects available.
               {% if user.is_admin %}
-                <a href="{% url 'projects:project_create' %}">Créer le premier</a>
+                <a href="{% url 'projects:project_create' %}">Create the first one</a>
               {% endif %}
             </td>
           </tr>

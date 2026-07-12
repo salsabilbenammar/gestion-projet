@@ -1,7 +1,7 @@
 /**
- * Cascades formulaire utilisateur :
- * - département → postes
- * - continent → pays → sites LEONI
+ * User form cascades:
+ * - department → positions
+ * - continent → country → LEONI sites
  */
 (function () {
   function fillSelect(selectEl, items, selectedId, labelFn) {
@@ -24,7 +24,7 @@
     return data.results || data;
   }
 
-  // --- Département / poste ---
+  // --- Department / position ---
   const departmentSelect = document.getElementById('id_department');
   const posteSelect = document.getElementById('id_poste');
   if (departmentSelect && posteSelect) {
@@ -37,7 +37,7 @@
         const postes = await fetchList(`/api/v1/postes/?department=${departmentId}`);
         fillSelect(posteSelect, postes, selectedPosteId, (p) => p.name);
       } catch (err) {
-        console.error('Impossible de charger les postes', err);
+        console.error('Unable to load positions', err);
       }
     }
 
@@ -49,7 +49,7 @@
     }
   }
 
-  // --- Continent / pays / site ---
+  // --- Continent / country / site ---
   const continentSelect = document.getElementById('id_continent');
   const countrySelect = document.getElementById('id_country');
   const locationSelect = document.getElementById('id_work_location');
@@ -66,7 +66,7 @@
       const countries = await fetchList(`/api/v1/countries/?continent=${continentId}`);
       fillSelect(countrySelect, countries, selectedCountryId, (c) => c.name);
     } catch (err) {
-      console.error('Impossible de charger les pays', err);
+      console.error('Unable to load countries', err);
     }
   }
 
@@ -82,7 +82,7 @@
         (loc) => loc.label || `${loc.company_name} — ${loc.city}`
       );
     } catch (err) {
-      console.error('Impossible de charger les sites', err);
+      console.error('Unable to load sites', err);
     }
   }
 

@@ -13,11 +13,11 @@
   </div>
   <div class="d-flex gap-2 flex-wrap">
     {% if user.is_admin %}
-      <a href="{% url 'projects:task_create' project.pk %}" class="btn btn-success">+ Tâche</a>
-      <a href="{% url 'projects:project_update' project.pk %}" class="btn btn-primary">Modifier</a>
-      <a href="{% url 'projects:project_delete' project.pk %}" class="btn btn-outline-danger">Supprimer</a>
+      <a href="{% url 'projects:task_create' project.pk %}" class="btn btn-success">+ Task</a>
+      <a href="{% url 'projects:project_update' project.pk %}" class="btn btn-primary">Edit</a>
+      <a href="{% url 'projects:project_delete' project.pk %}" class="btn btn-outline-danger">Delete</a>
     {% endif %}
-    <a href="{% url 'projects:project_list' %}" class="btn btn-outline-secondary">Retour</a>
+    <a href="{% url 'projects:project_list' %}" class="btn btn-outline-secondary">Back</a>
   </div>
 </div>
 
@@ -25,7 +25,7 @@
   <div class="col-lg-5">
     <div class="card card-soft h-100">
       <div class="card-body">
-        <h2 class="h5">Informations</h2>
+        <h2 class="h5">Details</h2>
         <dl class="row mb-0">
           <dt class="col-sm-5">Type</dt>
           <dd class="col-sm-7">{{ project.project_type|default:"—" }}</dd>
@@ -43,19 +43,19 @@
           <dd class="col-sm-7">{{ project.account_name|default:"—" }}</dd>
           <dt class="col-sm-5">Continent</dt>
           <dd class="col-sm-7">{{ project.continent.name|default:"—" }}</dd>
-          <dt class="col-sm-5">Pays</dt>
+          <dt class="col-sm-5">Country</dt>
           <dd class="col-sm-7">{{ project.country.name|default:"—" }}</dd>
           <dt class="col-sm-5">Workplace</dt>
           <dd class="col-sm-7">{{ project.work_location|default:"—" }}</dd>
         </dl>
         {% if project.initial_situation %}
           <hr>
-          <h3 class="h6">Situation initiale</h3>
+          <h3 class="h6">Initial situation</h3>
           <p class="mb-0">{{ project.initial_situation }}</p>
         {% endif %}
         {% if project.project_objectives %}
           <hr>
-          <h3 class="h6">Objectifs</h3>
+          <h3 class="h6">Objectives</h3>
           <p class="mb-0">{{ project.project_objectives }}</p>
         {% endif %}
       </div>
@@ -65,12 +65,12 @@
   <div class="col-lg-7">
     <div class="card card-soft mb-4">
       <div class="card-body">
-        <h2 class="h5">Équipe ({{ project.members.count }})</h2>
+        <h2 class="h5">Team ({{ project.members.count }})</h2>
         <ul class="mb-0">
           {% for member in project.members.all %}
             <li>{{ member.full_name }} — {{ member.email }}</li>
           {% empty %}
-            <li class="text-muted">Aucun membre</li>
+            <li class="text-muted">No members</li>
           {% endfor %}
         </ul>
       </div>
@@ -79,18 +79,18 @@
     <div class="card card-soft">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h5 mb-0">Tâches ({{ project.tasks.count }})</h2>
+          <h2 class="h5 mb-0">Tasks ({{ project.tasks.count }})</h2>
           {% if user.is_admin %}
-            <a href="{% url 'projects:task_create' project.pk %}" class="btn btn-sm btn-success">+ Ajouter</a>
+            <a href="{% url 'projects:task_create' project.pk %}" class="btn btn-sm btn-success">+ Add</a>
           {% endif %}
         </div>
         <div class="table-responsive">
           <table class="table table-sm align-middle mb-0">
             <thead>
               <tr>
-                <th>Titre</th>
-                <th>Responsable</th>
-                <th>Avancement</th>
+                <th>Title</th>
+                <th>Responsible</th>
+                <th>Progress</th>
                 <th>Dates</th>
                 <th></th>
               </tr>
@@ -108,18 +108,18 @@
                 </td>
                 <td class="text-end text-nowrap">
                   {% if user.is_admin %}
-                    <a href="{% url 'projects:task_update' project.pk task.pk %}" class="btn btn-sm btn-outline-primary">Modifier</a>
-                    <a href="{% url 'projects:task_delete' project.pk task.pk %}" class="btn btn-sm btn-outline-danger">Suppr.</a>
+                    <a href="{% url 'projects:task_update' project.pk task.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <a href="{% url 'projects:task_delete' project.pk task.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
                   {% elif task.responsible_id == user.id %}
-                    <a href="{% url 'projects:task_progress' project.pk task.pk %}" class="btn btn-sm btn-outline-warning">% Avancement</a>
+                    <a href="{% url 'projects:task_progress' project.pk task.pk %}" class="btn btn-sm btn-outline-warning">% Progress</a>
                   {% else %}
-                    <span class="text-muted small">Lecture seule</span>
+                    <span class="text-muted small">Read only</span>
                   {% endif %}
                 </td>
               </tr>
               {% empty %}
               <tr>
-                <td colspan="5" class="text-muted text-center py-3">Aucune tâche</td>
+                <td colspan="5" class="text-muted text-center py-3">No tasks</td>
               </tr>
               {% endfor %}
             </tbody>

@@ -37,8 +37,8 @@ class UserManager(BaseUserManager):
 class User(AbstractBaseUser, PermissionsMixin):
     """
     Custom user matching the UML diagram.
-    Cascade métier : département → poste
-    Cascade géo : continent → pays → site LEONI
+    Business cascade: department → position
+    Geo cascade: continent → country → LEONI site
     """
 
     email = models.EmailField(_('email'), unique=True, max_length=255)
@@ -56,7 +56,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         null=True,
         blank=True,
         related_name='users',
-        verbose_name=_('département'),
+        verbose_name=_('department'),
     )
     poste = models.ForeignKey(
         'organization.Poste',
@@ -64,7 +64,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         null=True,
         blank=True,
         related_name='users',
-        verbose_name=_('poste'),
+        verbose_name=_('position'),
     )
     continent = models.ForeignKey(
         'organization.Continent',
@@ -80,7 +80,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         null=True,
         blank=True,
         related_name='users',
-        verbose_name=_('pays'),
+        verbose_name=_('country'),
     )
     work_location = models.ForeignKey(
         'organization.WorkLocation',
@@ -88,7 +88,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         null=True,
         blank=True,
         related_name='users',
-        verbose_name=_('lieu de travail'),
+        verbose_name=_('workplace'),
     )
     phone_number = models.CharField(_('phone number'), max_length=30, blank=True)
 
@@ -124,17 +124,17 @@ class User(AbstractBaseUser, PermissionsMixin):
         if self.poste_id and self.department_id:
             if self.poste.department_id != self.department_id:
                 raise ValidationError(
-                    {'poste': _('Le poste doit appartenir au département sélectionné.')}
+                    {'poste': _('The position must belong to the selected department.')}
                 )
         if self.work_location_id and self.country_id:
             if self.work_location.country_id != self.country_id:
                 raise ValidationError(
-                    {'work_location': _('Le site doit appartenir au pays sélectionné.')}
+                    {'work_location': _('The site must belong to the selected country.')}
                 )
         if self.country_id and self.continent_id:
             if self.country.continent_id != self.continent_id:
                 raise ValidationError(
-                    {'country': _('Le pays doit appartenir au continent sélectionné.')}
+                    {'country': _('The country must belong to the selected continent.')}
                 )
 
     def save(self, *args, **kwargs):

@@ -130,7 +130,7 @@ body.layout-admin {
   color: var(--leoni-orange) !important;
 }
 
-/* Tom Select — Équipe projet (multi) */
+/* Tom Select — Project team (multi) */
 .ts-wrapper.multi .ts-control {
   min-height: 42px;
   border: 1px solid #ced4da;

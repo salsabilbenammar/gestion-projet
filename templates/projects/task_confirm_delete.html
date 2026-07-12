@@ -1,22 +1,22 @@
 {% extends "layouts/base.html" %}
 
-{% block title %}Supprimer tâche — Gestion Projets{% endblock %}
+{% block title %}Delete task — LEONI{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-lg-6">
     <div class="card card-soft border-danger">
       <div class="card-body p-4">
-        <h1 class="h4 text-danger">Supprimer la tâche</h1>
+        <h1 class="h4 text-danger">Delete task</h1>
         <p>
-          Confirmer la suppression de <strong>{{ task.title }}</strong>
-          (projet {{ project.name }}) ?
+          Confirm deletion of <strong>{{ task.title }}</strong>
+          (project {{ project.name }})?
         </p>
         <form method="post">
           {% csrf_token %}
           <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-danger">Oui, supprimer</button>
-            <a href="{% url 'projects:project_detail' project.pk %}" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-danger">Yes, delete</button>
+            <a href="{% url 'projects:project_detail' project.pk %}" class="btn btn-outline-secondary">Cancel</a>
           </div>
         </form>
       </div>

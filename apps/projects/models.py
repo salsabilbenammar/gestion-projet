@@ -25,13 +25,13 @@ class Progress(models.TextChoices):
 
 class Project(models.Model):
     """
-    Projet lié à un site LEONI (workplace) et à une équipe d'utilisateurs.
-    Les tâches ne peuvent être affectées qu'aux membres sélectionnés.
+    Project linked to a LEONI site (workplace) and a user team.
+    Tasks can only be assigned to selected members.
     """
 
-    name = models.CharField(_('nom'), max_length=255)
+    name = models.CharField(_('name'), max_length=255)
     project_class = models.CharField(
-        _('classe'),
+        _('class'),
         max_length=20,
         choices=ProjectClass.choices,
     )
@@ -53,24 +53,24 @@ class Project(models.Model):
         verbose_name=_('project manager'),
     )
     status = models.CharField(
-        _('statut'),
+        _('status'),
         max_length=20,
         choices=ProjectStatus.choices,
         default=ProjectStatus.ACTIVE,
     )
-    start_date = models.DateField(_('date début'), null=True, blank=True)
-    end_date = models.DateField(_('date fin'), null=True, blank=True)
+    start_date = models.DateField(_('start date'), null=True, blank=True)
+    end_date = models.DateField(_('end date'), null=True, blank=True)
     account_name = models.CharField(_('account name'), max_length=255, blank=True)
     progress = models.CharField(
-        _('pourcentage'),
+        _('progress'),
         max_length=10,
         choices=Progress.choices,
         default=Progress.P0,
     )
-    initial_situation = models.TextField(_('situation initiale'), blank=True)
-    project_objectives = models.TextField(_('objectifs'), blank=True)
+    initial_situation = models.TextField(_('initial situation'), blank=True)
+    project_objectives = models.TextField(_('objectives'), blank=True)
 
-    # Workplace = Site LEONI (cascade continent → pays → site)
+    # Workplace = LEONI site (cascade continent → country → site)
     continent = models.ForeignKey(
         'organization.Continent',
         on_delete=models.SET_NULL,
@@ -85,7 +85,7 @@ class Project(models.Model):
         null=True,
         blank=True,
         related_name='projects',
-        verbose_name=_('pays'),
+        verbose_name=_('country'),
     )
     work_location = models.ForeignKey(
         'organization.WorkLocation',
@@ -93,22 +93,22 @@ class Project(models.Model):
         null=True,
         blank=True,
         related_name='projects',
-        verbose_name=_('site LEONI / workplace'),
+        verbose_name=_('LEONI site / workplace'),
     )
 
     members = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         related_name='projects',
         blank=True,
-        verbose_name=_('équipe projet'),
+        verbose_name=_('project team'),
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = _('projet')
-        verbose_name_plural = _('projets')
+        verbose_name = _('project')
+        verbose_name_plural = _('projects')
         ordering = ['-created_at', 'name']
 
     def __str__(self):
@@ -117,16 +117,16 @@ class Project(models.Model):
     def clean(self):
         super().clean()
         if self.start_date and self.end_date and self.end_date < self.start_date:
-            raise ValidationError({'end_date': _('La date de fin doit être après la date de début.')})
+            raise ValidationError({'end_date': _('End date must be after start date.')})
         if self.work_location_id and self.country_id:
             if self.work_location.country_id != self.country_id:
                 raise ValidationError(
-                    {'work_location': _('Le site doit appartenir au pays sélectionné.')}
+                    {'work_location': _('The site must belong to the selected country.')}
                 )
         if self.country_id and self.continent_id:
             if self.country.continent_id != self.continent_id:
                 raise ValidationError(
-                    {'country': _('Le pays doit appartenir au continent sélectionné.')}
+                    {'country': _('The country must belong to the selected continent.')}
                 )
 
     def save(self, *args, **kwargs):
@@ -141,20 +141,20 @@ class Project(models.Model):
 
 
 class Task(models.Model):
-    """Tâche d'un projet — responsable obligatoirement membre du projet."""
+    """Project task — responsible must be a project member."""
 
     project = models.ForeignKey(
         Project,
         on_delete=models.CASCADE,
         related_name='tasks',
-        verbose_name=_('projet'),
+        verbose_name=_('project'),
     )
-    title = models.CharField(_('titre'), max_length=255)
+    title = models.CharField(_('title'), max_length=255)
     description = models.TextField(_('description'), blank=True)
-    start_date = models.DateField(_('date début'), null=True, blank=True)
-    end_date = models.DateField(_('date fin'), null=True, blank=True)
+    start_date = models.DateField(_('start date'), null=True, blank=True)
+    end_date = models.DateField(_('end date'), null=True, blank=True)
     progress = models.CharField(
-        _('avancement'),
+        _('progress'),
         max_length=10,
         choices=Progress.choices,
         default=Progress.P0,
@@ -165,15 +165,15 @@ class Task(models.Model):
         null=True,
         blank=True,
         related_name='tasks',
-        verbose_name=_('responsable'),
+        verbose_name=_('responsible'),
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = _('tâche')
-        verbose_name_plural = _('tâches')
+        verbose_name = _('task')
+        verbose_name_plural = _('tasks')
         ordering = ['start_date', 'title']
 
     def __str__(self):
@@ -182,13 +182,13 @@ class Task(models.Model):
     def clean(self):
         super().clean()
         if self.start_date and self.end_date and self.end_date < self.start_date:
-            raise ValidationError({'end_date': _('La date de fin doit être après la date de début.')})
+            raise ValidationError({'end_date': _('End date must be after start date.')})
         if self.responsible_id and self.project_id:
             if not self.project.members.filter(pk=self.responsible_id).exists():
                 raise ValidationError(
                     {
                         'responsible': _(
-                            'Le responsable doit faire partie de l’équipe sélectionnée pour ce projet.'
+                            'The responsible person must be part of this project team.'
                         )
                     }
                 )

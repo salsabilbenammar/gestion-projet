@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,22 +18,22 @@
       <small>Admin Hub</small>
     </div>
     <nav class="sidebar-nav">
-      <a href="{% url 'projects:project_list' %}" class="sidebar-link">Projets</a>
-      <a href="{% url 'projects:project_create' %}" class="sidebar-link">Nouveau projet</a>
-      <a href="{% url 'accounts:user_list' %}" class="sidebar-link">Utilisateurs</a>
-      <a href="{% url 'accounts:user_create' %}" class="sidebar-link">Nouvel utilisateur</a>
+      <a href="{% url 'projects:project_list' %}" class="sidebar-link">Projects</a>
+      <a href="{% url 'projects:project_create' %}" class="sidebar-link">New project</a>
+      <a href="{% url 'accounts:user_list' %}" class="sidebar-link">Users</a>
+      <a href="{% url 'accounts:user_create' %}" class="sidebar-link">New user</a>
     </nav>
     <div class="sidebar-footer">
       <div class="sidebar-user">{{ user.full_name }}</div>
       <form method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}
-        <button type="submit" class="btn btn-sm btn-outline-light w-100">Déconnexion</button>
+        <button type="submit" class="btn btn-sm btn-outline-light w-100">Log out</button>
       </form>
     </div>
   </aside>
   <div class="admin-main">
     <header class="admin-topbar">
-      <strong>Espace administrateur</strong>
+      <strong>Admin workspace</strong>
     </header>
     <main class="admin-content">
 {% elif user.is_authenticated %}
@@ -41,12 +41,12 @@
     <div class="container">
       <a class="navbar-brand" href="{% url 'projects:project_list' %}">LEONI</a>
       <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-        <a class="nav-link" href="{% url 'projects:project_list' %}">Projets actifs</a>
-        <a class="nav-link" href="{% url 'accounts:profile' %}">Mon profil</a>
+        <a class="nav-link" href="{% url 'projects:project_list' %}">Active projects</a>
+        <a class="nav-link" href="{% url 'accounts:profile' %}">My profile</a>
         <span class="nav-link disabled small">{{ user.full_name }}</span>
         <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
           {% csrf_token %}
-          <button type="submit" class="btn btn-sm btn-outline-light">Déconnexion</button>
+          <button type="submit" class="btn btn-sm btn-outline-light">Log out</button>
         </form>
       </div>
     </div>

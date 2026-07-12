@@ -1,6 +1,6 @@
 /**
- * Multi-select moderne pour l'équipe projet (Tom Select).
- * Même principe qu'un select continent, mais avec sélection multiple.
+ * Modern multi-select for the project team (Tom Select).
+ * Same idea as a continent select, but with multiple selection.
  */
 (function () {
   const el = document.querySelector('.js-members-select') || document.getElementById('id_members');
@@ -12,7 +12,7 @@
     create: false,
     persist: false,
     allowEmptyOption: true,
-    placeholder: el.dataset.placeholder || 'Choisir les membres de l’équipe…',
+    placeholder: el.dataset.placeholder || 'Select team members…',
     closeAfterSelect: false,
     hideSelected: false,
     searchField: ['text'],
@@ -24,7 +24,7 @@
         return `<div class="members-option">${escape(data.text)}</div>`;
       },
       no_results: function () {
-        return '<div class="no-results">Aucun utilisateur trouvé</div>';
+        return '<div class="no-results">No users found</div>';
       },
     },
   });
