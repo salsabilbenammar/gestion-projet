@@ -1,0 +1,29 @@
+{% extends "layouts/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }} — Gestion Projets{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card card-soft">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1">{{ title }}</h1>
+        <p class="text-muted small mb-4">
+          Le responsable doit appartenir à l’équipe du projet
+          (<strong>{{ project.name }}</strong>
+          ({{ project.members.count }} membre(s)).
+        </p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {{ form|crispy }}
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+            <a href="{% url 'projects:project_detail' project.pk %}" class="btn btn-outline-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

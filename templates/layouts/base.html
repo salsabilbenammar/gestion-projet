@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LEONI Project Hub{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% if user.is_authenticated and user.is_admin %}layout-admin{% elif user.is_authenticated %}layout-user{% endif %}">
+
+{% if user.is_authenticated and user.is_admin %}
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <span class="sidebar-logo">LEONI</span>
+      <small>Admin Hub</small>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{% url 'projects:project_list' %}" class="sidebar-link">Projets</a>
+      <a href="{% url 'projects:project_create' %}" class="sidebar-link">Nouveau projet</a>
+      <a href="{% url 'accounts:user_list' %}" class="sidebar-link">Utilisateurs</a>
+      <a href="{% url 'accounts:user_create' %}" class="sidebar-link">Nouvel utilisateur</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">{{ user.full_name }}</div>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-light w-100">Déconnexion</button>
+      </form>
+    </div>
+  </aside>
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <strong>Espace administrateur</strong>
+    </header>
+    <main class="admin-content">
+{% elif user.is_authenticated %}
+  <nav class="navbar navbar-expand-lg user-navbar mb-4">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'projects:project_list' %}">LEONI</a>
+      <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <a class="nav-link" href="{% url 'projects:project_list' %}">Projets actifs</a>
+        <a class="nav-link" href="{% url 'accounts:profile' %}">Mon profil</a>
+        <span class="nav-link disabled small">{{ user.full_name }}</span>
+        <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-light">Déconnexion</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+  <main class="container pb-5">
+{% else %}
+  <main class="container py-5">
+{% endif %}
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% block content %}{% endblock %}
+
+{% if user.is_authenticated and user.is_admin %}
+    </main>
+  </div>
+{% else %}
+  </main>
+{% endif %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

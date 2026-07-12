@@ -1,0 +1,86 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Utilisateurs — Gestion Projets{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">Utilisateurs</h1>
+    <p class="text-muted mb-0">CRUD des comptes (rôle par défaut : User)</p>
+  </div>
+  <a href="{% url 'accounts:user_create' %}" class="btn btn-primary">+ Nouvel utilisateur</a>
+</div>
+
+<div class="card card-soft">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Rôle</th>
+            <th>Département</th>
+            <th>Poste</th>
+            <th>Pays</th>
+            <th>Site</th>
+            <th>Téléphone</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td>{{ user.id }}</td>
+            <td>
+              <a href="{% url 'accounts:user_detail' user.pk %}">
+                {{ user.last_name }} {{ user.first_name }}
+              </a>
+            </td>
+            <td>{{ user.email }}</td>
+            <td>
+              {% if user.role == 'Admin' %}
+                <span class="badge badge-role-admin">Admin</span>
+              {% else %}
+                <span class="badge badge-role-user">User</span>
+              {% endif %}
+            </td>
+            <td>{{ user.department.name|default:"—" }}</td>
+            <td>{{ user.poste.name|default:"—" }}</td>
+            <td>{{ user.country.name|default:"—" }}</td>
+            <td>{{ user.work_location|default:"—" }}</td>
+            <td>{{ user.phone_number|default:"—" }}</td>
+            <td class="text-end text-nowrap">
+              <a href="{% url 'accounts:user_detail' user.pk %}" class="btn btn-sm btn-outline-secondary">Voir</a>
+              <a href="{% url 'accounts:user_update' user.pk %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+              <a href="{% url 'accounts:user_delete' user.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="10" class="text-center text-muted py-4">
+              Aucun utilisateur. <a href="{% url 'accounts:user_create' %}">Créer le premier</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-3">
+  <ul class="pagination">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédent</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

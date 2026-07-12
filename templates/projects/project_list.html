@@ -1,0 +1,79 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Projets — LEONI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">{% if user.is_admin %}Projets{% else %}Projets actifs{% endif %}</h1>
+    <p class="text-muted mb-0">
+      {% if user.is_admin %}
+        Gestion complète des projets et tâches
+      {% else %}
+        Consultation des projets actifs et de leurs tâches
+      {% endif %}
+    </p>
+  </div>
+  {% if user.is_admin %}
+    <a href="{% url 'projects:project_create' %}" class="btn btn-primary">+ Nouveau projet</a>
+  {% endif %}
+</div>
+
+<div class="card card-soft">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nom</th>
+            <th>Classe</th>
+            <th>Statut</th>
+            <th>Avancement</th>
+            <th>Pays</th>
+            <th>Site</th>
+            <th>Équipe</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for project in projects %}
+          <tr>
+            <td>{{ project.id }}</td>
+            <td><a href="{% url 'projects:project_detail' project.pk %}">{{ project.name }}</a></td>
+            <td>{{ project.get_project_class_display }}</td>
+            <td>
+              {% if project.status == 'active' %}
+                <span class="badge text-bg-success">Active</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Archived</span>
+              {% endif %}
+            </td>
+            <td>{{ project.progress }}</td>
+            <td>{{ project.country.name|default:"—" }}</td>
+            <td>{{ project.work_location|default:"—" }}</td>
+            <td>{{ project.members.count }}</td>
+            <td class="text-end text-nowrap">
+              <a href="{% url 'projects:project_detail' project.pk %}" class="btn btn-sm btn-outline-secondary">Voir</a>
+              {% if user.is_admin %}
+                <a href="{% url 'projects:project_update' project.pk %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                <a href="{% url 'projects:project_delete' project.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" class="text-center text-muted py-4">
+              Aucun projet disponible.
+              {% if user.is_admin %}
+                <a href="{% url 'projects:project_create' %}">Créer le premier</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
