@@ -1,0 +1,222 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-leoni-gestion-projets-v1",
+    "name": "LEONI Gestion Projets — APIs v1",
+    "description": "APIs Django REST (/api/v1/).\n\nAuth Basic : admin@leoni.com / Admin@LEONI2026\nBase : http://127.0.0.1:8000",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{admin_email}}", "type": "string" },
+      { "key": "password", "value": "{{admin_password}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "admin_email", "value": "admin@leoni.com" },
+    { "key": "admin_password", "value": "Admin@LEONI2026" },
+    { "key": "department_id", "value": "1" },
+    { "key": "poste_id", "value": "1" },
+    { "key": "continent_id", "value": "1" },
+    { "key": "country_id", "value": "1" },
+    { "key": "location_id", "value": "1" },
+    { "key": "project_id", "value": "1" },
+    { "key": "task_id", "value": "1" },
+    { "key": "user_id", "value": "2" }
+  ],
+  "item": [
+    {
+      "name": "1. Départements",
+      "item": [
+        {
+          "name": "List departments",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/departments/" }
+        },
+        {
+          "name": "Get department",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/departments/{{department_id}}/" }
+        },
+        {
+          "name": "Create department + postes",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Département\",\n  \"postes\": [\"Poste Test A\", \"Poste Test B\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/departments/"
+          }
+        },
+        {
+          "name": "Update department",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test Département Modifié\"\n}" },
+            "url": "{{baseUrl}}/api/v1/departments/{{department_id}}/"
+          }
+        },
+        {
+          "name": "Delete department",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/v1/departments/{{department_id}}/" }
+        }
+      ]
+    },
+    {
+      "name": "2. Postes",
+      "item": [
+        {
+          "name": "List postes",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/postes/" }
+        },
+        {
+          "name": "List postes by department",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/postes/?department={{department_id}}"
+          }
+        },
+        {
+          "name": "Create poste",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nouveau Poste API\",\n  \"department\": {{department_id}}\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/postes/"
+          }
+        },
+        {
+          "name": "Get poste",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/postes/{{poste_id}}/" }
+        },
+        {
+          "name": "Delete poste",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/v1/postes/{{poste_id}}/" }
+        }
+      ]
+    },
+    {
+      "name": "3. Continents / Pays / Sites",
+      "item": [
+        {
+          "name": "List continents",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/continents/" }
+        },
+        {
+          "name": "Countries by continent",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/countries/?continent={{continent_id}}"
+          }
+        },
+        {
+          "name": "Locations by country",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/locations/?country={{country_id}}"
+          }
+        },
+        {
+          "name": "Get location",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/locations/{{location_id}}/" }
+        }
+      ]
+    },
+    {
+      "name": "4. Projects",
+      "item": [
+        {
+          "name": "List projects",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/projects/" }
+        },
+        {
+          "name": "Get project",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/projects/{{project_id}}/" }
+        },
+        {
+          "name": "Get project members",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/projects/{{project_id}}/members/"
+          }
+        },
+        {
+          "name": "Create project",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Projet API Postman\",\n  \"project_class\": \"customer\",\n  \"project_type\": \"Continuous Improvement\",\n  \"project_owner\": {{user_id}},\n  \"project_manager\": {{user_id}},\n  \"status\": \"active\",\n  \"start_date\": \"2026-01-15\",\n  \"end_date\": \"2026-12-31\",\n  \"account_name\": \"BMW\",\n  \"progress\": \"0%\",\n  \"initial_situation\": \"Test Postman\",\n  \"project_objectives\": \"Valider APIs\",\n  \"continent\": {{continent_id}},\n  \"country\": {{country_id}},\n  \"work_location\": {{location_id}},\n  \"members\": [{{user_id}}]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/"
+          }
+        },
+        {
+          "name": "Update project",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"progress\": \"25%\",\n  \"status\": \"active\"\n}" },
+            "url": "{{baseUrl}}/api/v1/projects/{{project_id}}/"
+          }
+        },
+        {
+          "name": "Delete project",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/v1/projects/{{project_id}}/" }
+        }
+      ]
+    },
+    {
+      "name": "5. Tasks",
+      "item": [
+        {
+          "name": "List tasks",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/tasks/" }
+        },
+        {
+          "name": "Tasks by project",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/tasks/?project={{project_id}}"
+          }
+        },
+        {
+          "name": "Create task",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project\": {{project_id}},\n  \"title\": \"Tâche Postman\",\n  \"description\": \"Test API\",\n  \"start_date\": \"2026-02-01\",\n  \"end_date\": \"2026-03-01\",\n  \"progress\": \"0%\",\n  \"responsible\": {{user_id}}\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/tasks/"
+          }
+        },
+        {
+          "name": "Update task progress",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"progress\": \"50%\"\n}" },
+            "url": "{{baseUrl}}/api/v1/tasks/{{task_id}}/"
+          }
+        },
+        {
+          "name": "Delete task",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/v1/tasks/{{task_id}}/" }
+        }
+      ]
+    }
+  ]
+}
