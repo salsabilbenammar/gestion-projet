@@ -1,0 +1,65 @@
+{% extends "layouts/base.html" %}
+{% load crispy_forms_tags static %}
+
+{% block title %}{{ title }} — LEONI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card card-soft">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1">{{ title }}</h1>
+        <p class="text-muted small mb-4">
+          Project: <strong>{{ project.name }}</strong> — Parent task: <strong>{{ parent_task.title }}</strong>
+        </p>
+        <form method="post" novalidate id="subtaskForm">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-12">
+              {{ form.title|as_crispy_field }}
+            </div>
+            <div class="col-12">
+              {{ form.description|as_crispy_field }}
+            </div>
+            <div class="col-md-4">
+              {{ form.start_date|as_crispy_field }}
+            </div>
+            <div class="col-md-4">
+              {{ form.end_date|as_crispy_field }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Duration (days)</label>
+              <input
+                type="text"
+                class="form-control js-duration-display"
+                readonly
+                placeholder="Auto-calculated"
+                value="{% if subtask.duration_days %}{{ subtask.duration_days }}{% endif %}"
+              >
+            </div>
+            <div class="col-md-6">
+              {{ form.progress|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+              {{ form.responsible|as_crispy_field }}
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+            <a
+              href="{% if user.is_admin %}{% url 'projects:task_update' project.pk parent_task.pk %}{% else %}{% url 'projects:my_tasks' %}{% endif %}"
+              class="btn btn-outline-secondary"
+            >
+              Cancel
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/task_duration.js' %}"></script>
+{% endblock %}

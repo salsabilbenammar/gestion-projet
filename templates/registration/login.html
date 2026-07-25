@@ -14,64 +14,130 @@
 <body class="login-page">
   <div class="login-shell">
     <section class="login-hero" aria-label="LEONI">
-      <img
-        class="hero-photo"
-        src="{% static 'img/login-hero.jpg' %}"
-        alt="Automotive engineering and wiring systems"
-      >
+      <img class="hero-photo" src="{% static 'img/login-hero.jpg' %}" alt="Automotive engineering and wiring systems">
       <div class="hero-shade"></div>
-      <div class="hero-brand">
-        <h1 class="hero-title">LEONI</h1>
-        <p class="hero-line">Engineering the future with precision and innovation.</p>
+      <div class="hero-vignette" aria-hidden="true"></div>
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-scanline" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow--blue" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow--gold" aria-hidden="true"></div>
+
+      <div class="hero-particles" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
       </div>
+
+      <div class="hero-stats" aria-label="Platform highlights">
+        <div class="hero-stat">
+          <span class="hero-stat-value">100%</span>
+          <span class="hero-stat-label">Traceability</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-value">Global</span>
+          <span class="hero-stat-label">Operations</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-value">24/7</span>
+          <span class="hero-stat-label">Project Hub</span>
+        </div>
+      </div>
+
+      <div class="hero-brand">
+        <p class="hero-badge"><span class="hero-badge-dot"></span> LEONI Project Hub</p>
+        <h1 class="hero-title">
+          <span class="hero-title-line">LEONI</span>
+          <span class="hero-title-sub">Wiring Systems</span>
+        </h1>
+        <p class="hero-line">Engineering the future with precision and innovation.</p>
+        <ul class="hero-tags" aria-label="Highlights">
+          <li>Project Management</li>
+          <li>Team Collaboration</li>
+          <li>Real-time Progress</li>
+        </ul>
+      </div>
+
+      <div class="hero-edge" aria-hidden="true"></div>
     </section>
 
     <section class="login-panel">
-      <div class="panel-atmosphere" aria-hidden="true">
+      <div class="login-panel-bg" aria-hidden="true">
         <img src="{% static 'img/login-detail.jpg' %}" alt="">
       </div>
+      <div class="login-panel-mesh" aria-hidden="true"></div>
+      <div class="login-orb login-orb--1" aria-hidden="true"></div>
+      <div class="login-orb login-orb--2" aria-hidden="true"></div>
 
       <div class="login-form-wrap">
-        <div class="form-mark">
-          <img src="{% static 'img/leoni-logo.png' %}" alt="">
+        <div class="login-card-outer">
+          <div class="login-card-glow" aria-hidden="true"></div>
+          <div class="login-card">
+            <div class="login-card-shine" aria-hidden="true"></div>
+
+            <div class="login-card-header">
+              <div class="form-mark">
+                <img src="{% static 'img/leoni-logo.svg' %}" alt="LEONI" width="52" height="14">
+              </div>
+              <div>
+                <p class="login-kicker">Welcome back</p>
+                <h2>Sign in</h2>
+              </div>
+            </div>
+
+            <p class="login-subtitle">Enter your LEONI credentials to access your workspace.</p>
+
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger login-alert">
+                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+              </div>
+            {% endif %}
+
+            <form method="post" novalidate class="login-form">
+              {% csrf_token %}
+              <div class="field field--1">
+                <label class="form-label" for="id_email">Email address</label>
+                <div class="input-wrap">
+                  <span class="input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                  </span>
+                  {{ form.email }}
+                </div>
+                {% for error in form.email.errors %}
+                  <div class="field-error">{{ error }}</div>
+                {% endfor %}
+              </div>
+              <div class="field field--2">
+                <label class="form-label" for="id_password">Password</label>
+                <div class="input-wrap">
+                  <span class="input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  </span>
+                  {{ form.password }}
+                </div>
+                {% for error in form.password.errors %}
+                  <div class="field-error">{{ error }}</div>
+                {% endfor %}
+              </div>
+              <button type="submit" class="btn-leoni">
+                <span class="btn-leoni-bg" aria-hidden="true"></span>
+                <span class="btn-leoni-text">Sign in</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </form>
+
+            <ul class="login-trust" aria-label="Security">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Secure access
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Enterprise ready
+              </li>
+            </ul>
+
+            <p class="login-foot">© LEONI · Wiring Systems · Project Hub</p>
+          </div>
         </div>
-        <h2>Sign in</h2>
-        <p class="login-subtitle">Enter your LEONI credentials to open your workspace.</p>
-
-        {% if form.non_field_errors %}
-          <div class="alert alert-danger">
-            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
-          </div>
-        {% endif %}
-
-        <form method="post" novalidate>
-          {% csrf_token %}
-          <div class="field">
-            <label class="form-label" for="id_email">Email</label>
-            {{ form.email }}
-            {% for error in form.email.errors %}
-              <div class="field-error">{{ error }}</div>
-            {% endfor %}
-          </div>
-          <div class="field">
-            <label class="form-label" for="id_password">Password</label>
-            {{ form.password }}
-            {% for error in form.password.errors %}
-              <div class="field-error">{{ error }}</div>
-            {% endfor %}
-          </div>
-          <button type="submit" class="btn-leoni">Sign in</button>
-        </form>
-
-        <p class="login-foot">© LEONI · Wiring Systems</p>
       </div>
-
-      <figure class="panel-strip">
-        <img
-          src="{% static 'img/login-factory.jpg' %}"
-          alt="Engineering workspace"
-        >
-      </figure>
     </section>
   </div>
 </body>

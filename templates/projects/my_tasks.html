@@ -1,0 +1,111 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}My Tasks — LEONI{% endblock %}
+
+{% block content %}
+<section class="hero-banner">
+  <div class="hero-banner-glow" aria-hidden="true"></div>
+  <div class="hero-banner-glow hero-banner-glow--gold" aria-hidden="true"></div>
+  <div class="hero-banner-content">
+    <div>
+      <p class="hero-eyebrow"><span class="hero-eyebrow-dot"></span> Personal workspace</p>
+      <h1 class="hero-title">My Tasks</h1>
+      <p class="hero-lead">Everything assigned to you — sorted by urgency so you always know what needs attention next.</p>
+    </div>
+    <div class="hero-actions">
+      <a href="{% url 'projects:project_list' %}" class="btn btn-ghost-light">All projects</a>
+    </div>
+  </div>
+</section>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-card-icon stat-card-icon--electric">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    </div>
+    <div class="stat-card-value">{{ stats.total }}</div>
+    <div class="stat-card-label">Assigned</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon stat-card-icon--gold">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </div>
+    <div class="stat-card-value">{{ stats.urgent }}</div>
+    <div class="stat-card-label">Due this week</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon stat-card-icon--success">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    </div>
+    <div class="stat-card-value">{{ stats.done }}</div>
+    <div class="stat-card-label">Completed</div>
+  </div>
+</div>
+
+<div class="panel-card">
+  <div class="panel-card-header">
+    <h2 class="panel-card-title">Your workload</h2>
+    <span class="panel-card-count">{{ stats.total }} item{{ stats.total|pluralize }}</span>
+  </div>
+  {% if task_items %}
+  <div class="table-responsive data-table-wrap">
+    <table class="table data-table mb-0 align-middle">
+      <thead>
+        <tr>
+          <th class="text-center" style="width: 3rem;">Status</th>
+          <th>Type</th>
+          <th>Project</th>
+          <th>Task</th>
+          <th>End date</th>
+          <th>Duration</th>
+          <th>Progress</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in task_items %}
+        <tr>
+          <td class="text-center">{% include "projects/_progress_icon.html" with progress=item.progress %}</td>
+          <td>
+            {% if item.kind == 'subtask' %}
+              <span class="status-pill status-pill--subtask">Sub-task</span>
+            {% else %}
+              <span class="status-pill status-pill--task">Task</span>
+            {% endif %}
+          </td>
+          <td class="fw-semibold">{{ item.project.name }}</td>
+          <td>
+            {% if item.parent_title %}
+              <span class="text-muted small d-block">{{ item.parent_title }}</span>
+            {% endif %}
+            <strong>{{ item.title }}</strong>
+          </td>
+          <td>{{ item.end_date|date:"d/m/Y"|default:"—" }}</td>
+          <td>
+            {% if item.duration_days %}
+              {{ item.duration_days }} day{{ item.duration_days|pluralize }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>{% include "projects/_progress_bar.html" with progress=item.progress %}</td>
+          <td class="text-end">
+            <a href="{{ item.edit_url }}" class="btn btn-sm btn-primary">Edit</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state empty-state--panel">
+    <div class="empty-state-icon" aria-hidden="true">
+      <svg class="empty-state-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    </div>
+    <p class="empty-state-title">All clear!</p>
+    <p class="empty-state-lead">No tasks assigned to you yet. When a project manager assigns you work, it will show up here.</p>
+    <a href="{% url 'projects:project_list' %}" class="btn btn-outline-primary btn-sm mt-3">Browse projects</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

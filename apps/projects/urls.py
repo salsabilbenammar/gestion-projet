@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.generic import RedirectView
 
 from .views import (
     ProjectListView,
@@ -10,10 +11,12 @@ from .views import (
     StakeholderAnalysisView,
     TaskListView,
     ProjectTasksView,
+    MyTasksView,
     TaskCreateView,
     TaskUpdateView,
     TaskDeleteView,
     TaskProgressUpdateView,
+    SubTaskUpdateView,
 )
 
 app_name = 'projects'
@@ -27,6 +30,12 @@ urlpatterns = [
         name='stakeholder_analysis_list',
     ),
     path('tasks/', TaskListView.as_view(), name='task_list'),
+    path('my-tasks/', MyTasksView.as_view(), name='my_tasks'),
+    path(
+        'notifications/',
+        RedirectView.as_view(pattern_name='projects:project_list', permanent=False),
+        name='notifications',
+    ),
     path('<int:pk>/', ProjectDetailView.as_view(), name='project_detail'),
     path('<int:pk>/edit/', ProjectUpdateView.as_view(), name='project_update'),
     path(
@@ -46,6 +55,11 @@ urlpatterns = [
         '<int:project_pk>/tasks/<int:task_pk>/progress/',
         TaskProgressUpdateView.as_view(),
         name='task_progress',
+    ),
+    path(
+        '<int:project_pk>/tasks/<int:task_pk>/subtasks/<int:subtask_pk>/edit/',
+        SubTaskUpdateView.as_view(),
+        name='subtask_update',
     ),
     path(
         '<int:project_pk>/tasks/<int:task_pk>/delete/',

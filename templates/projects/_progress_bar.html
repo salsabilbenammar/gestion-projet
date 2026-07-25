@@ -1,0 +1,7 @@
+<div class="progress-cell">
+  {% include "projects/_progress_icon.html" with progress=progress %}
+  <div class="progress-track" role="progressbar" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-fill progress-fill--{{ progress|cut:'%' }}" style="width: {{ progress|default:'0%' }}"></div>
+  </div>
+  <span class="progress-label">{{ progress|default:"0%" }}</span>
+</div>

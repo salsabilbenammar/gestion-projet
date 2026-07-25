@@ -1,0 +1,11 @@
+{% if progress == "100%" %}
+  <span class="progress-dot progress-dot--100" title="{{ progress }} complete" aria-label="Progress: {{ progress }}"></span>
+{% elif progress == "75%" %}
+  <span class="progress-dot progress-dot--75" title="{{ progress }} complete" aria-label="Progress: {{ progress }}"></span>
+{% elif progress == "50%" %}
+  <span class="progress-dot progress-dot--50" title="{{ progress }} complete" aria-label="Progress: {{ progress }}"></span>
+{% elif progress == "25%" %}
+  <span class="progress-dot progress-dot--25" title="{{ progress }} complete" aria-label="Progress: {{ progress }}"></span>
+{% else %}
+  <span class="progress-dot progress-dot--0" title="{{ progress|default:'0%' }} complete" aria-label="Progress: {{ progress|default:'0%' }}"></span>
+{% endif %}

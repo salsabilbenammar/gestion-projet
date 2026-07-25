@@ -6,7 +6,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div>
     <h1 class="h3 mb-1">Stakeholder Analysis</h1>
-    <p class="text-muted mb-0">Select a project to manage its team, status and progress.</p>
+    <p class="text-muted mb-0">Select a project first. After that, this page opens that project's stakeholder analysis.</p>
   </div>
 </div>
 
@@ -16,6 +16,7 @@
       <table class="table table-hover mb-0 align-middle">
         <thead>
           <tr>
+            <th style="width: 3rem;"></th>
             <th>ID</th>
             <th>Project</th>
             <th>Owner</th>
@@ -29,6 +30,9 @@
         <tbody>
           {% for project in projects %}
           <tr>
+            <td class="text-center">
+              {% include "projects/_progress_icon.html" with progress=project.computed_progress %}
+            </td>
             <td>{{ project.id }}</td>
             <td>
               <a href="{% url 'projects:project_detail' project.pk %}">{{ project.name }}</a>
@@ -42,7 +46,10 @@
                 <span class="badge text-bg-secondary">Archived</span>
               {% endif %}
             </td>
-            <td>{{ project.progress }}</td>
+            <td>
+              {% include "projects/_progress_icon.html" with progress=project.computed_progress %}
+              <span class="ms-1">{{ project.computed_progress }}</span>
+            </td>
             <td>{{ project.members.count }}</td>
             <td class="text-end text-nowrap">
               <a
@@ -55,7 +62,7 @@
           </tr>
           {% empty %}
           <tr>
-            <td colspan="8" class="text-center text-muted py-4">
+            <td colspan="9" class="text-center text-muted py-4">
               No projects yet.
               <a href="{% url 'projects:project_create' %}">Create a Project Order</a>
             </td>

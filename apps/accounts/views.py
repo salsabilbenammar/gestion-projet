@@ -54,7 +54,6 @@ class LoginView(View):
 class LogoutView(LoginRequiredMixin, View):
     def post(self, request):
         logout(request)
-        messages.info(request, 'You have been logged out.')
         return redirect('accounts:login')
 
     def get(self, request):

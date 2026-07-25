@@ -9,46 +9,49 @@
 
 {% block content %}
 <div class="project-order">
-  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-    <div>
-      <h1 class="h3 mb-1">{{ title }}</h1>
-      <p class="text-muted mb-0">{{ project.name }}</p>
+  <section class="hero-banner hero-banner--compact hero-banner--form">
+    <div class="hero-banner-glow" aria-hidden="true"></div>
+    <div class="hero-banner-content">
+      <div>
+        <p class="hero-eyebrow"><span class="hero-eyebrow-dot"></span> {{ project.name }}</p>
+        <h1 class="hero-title">{{ title }}</h1>
+        <p class="hero-lead">Define the project team — members can be assigned to tasks.</p>
+      </div>
+      <div class="hero-actions">
+        <a href="{% url 'projects:project_update' project.pk %}" class="btn btn-ghost-light">Project Order</a>
+        <a href="{% url 'projects:project_list' %}" class="btn btn-ghost-light">Overview</a>
+      </div>
     </div>
-    <a href="{% url 'projects:stakeholder_analysis_list' %}" class="btn btn-outline-secondary btn-sm">
-      All projects
-    </a>
-  </div>
+  </section>
 
   <form method="post" novalidate class="project-order-form">
     {% csrf_token %}
 
     {% if form.non_field_errors %}
-      <div class="alert alert-danger">
+      <div class="alert alert-danger flash-premium">
         {% for error in form.non_field_errors %}{{ error }}{% endfor %}
       </div>
     {% endif %}
 
-    <section class="order-section">
+    <section class="order-section order-section-card">
       <h2 class="order-section-title">
-        <span class="order-section-icon" aria-hidden="true">☰</span>
-        Team &amp; status
+        <span class="order-section-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        Project team
       </h2>
       <div class="row g-3">
         <div class="col-12">
           {% include "projects/_order_field.html" with field=form.members %}
         </div>
-        <div class="col-md-6">
-          {% include "projects/_order_field.html" with field=form.status %}
-        </div>
-        <div class="col-md-6">
-          {% include "projects/_order_field.html" with field=form.progress %}
-        </div>
       </div>
     </section>
 
-    <div class="d-flex gap-2 mt-2 mb-4">
-      <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
-      <a href="{% url 'projects:stakeholder_analysis_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    <div class="form-action-bar">
+      <div class="form-action-bar-inner">
+        <button type="submit" class="btn btn-glow">{{ submit_label }}</button>
+        <a href="{% url 'projects:stakeholder_analysis_list' %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
     </div>
   </form>
 </div>

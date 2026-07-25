@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 
-from apps.projects.models import Project, Task
+from apps.projects.models import Project, Task, Progress, ProjectStatus
 
 User = get_user_model()
 
@@ -81,3 +81,19 @@ class ProjectSerializer(serializers.ModelSerializer):
             'created_at',
             'updated_at',
         )
+
+    def validate(self, attrs):
+        status = attrs.get('status')
+        if self.instance and 'status' not in attrs:
+            status = self.instance.status
+        if status == ProjectStatus.ARCHIVED:
+            project = self.instance
+            if project and project.computed_progress != Progress.P100:
+                raise serializers.ValidationError(
+                    {
+                        'status': (
+                            'A project can only be archived when task progress reaches 100%.'
+                        )
+                    }
+                )
+        return attrs

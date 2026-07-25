@@ -1,0 +1,70 @@
+<div class="subtask-card card border mb-3 subtask-row">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start mb-3 gap-2">
+      <h3 class="h6 mb-0">Sub-task</h3>
+      {% if can_delete %}
+      <div class="form-check">
+        {{ subform.DELETE }}
+        <label class="form-check-label small text-danger">Remove</label>
+      </div>
+      {% endif %}
+    </div>
+
+    {{ subform.id }}
+
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label" for="{{ subform.title.id_for_label }}">Title</label>
+        {{ subform.title }}
+        {% for error in subform.title.errors %}
+          <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="{{ subform.description.id_for_label }}">Description</label>
+        {{ subform.description }}
+        {% for error in subform.description.errors %}
+          <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ subform.start_date.id_for_label }}">Start date</label>
+        {{ subform.start_date }}
+        {% for error in subform.start_date.errors %}
+          <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ subform.end_date.id_for_label }}">End date</label>
+        {{ subform.end_date }}
+        {% for error in subform.end_date.errors %}
+          <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Duration (days)</label>
+        <input type="text" class="form-control js-duration-display" readonly placeholder="Auto-calculated">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="{{ subform.progress.id_for_label }}">Progress</label>
+        {{ subform.progress }}
+        {% for error in subform.progress.errors %}
+          <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="{{ subform.responsible.id_for_label }}">Responsible</label>
+        {{ subform.responsible }}
+        {% for error in subform.responsible.errors %}
+          <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if subform.non_field_errors %}
+      <div class="alert alert-danger mt-3 mb-0 py-2">
+        {% for error in subform.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>

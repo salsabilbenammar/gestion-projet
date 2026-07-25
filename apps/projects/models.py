@@ -22,6 +22,28 @@ class Progress(models.TextChoices):
     P75 = '75%', '75%'
     P100 = '100%', '100%'
 
+    @classmethod
+    def to_percent(cls, value):
+        mapping = {
+            cls.P0: 0,
+            cls.P25: 25,
+            cls.P50: 50,
+            cls.P75: 75,
+            cls.P100: 100,
+        }
+        return mapping.get(value, 0)
+
+    @classmethod
+    def from_percent(cls, percent):
+        rounded = min(100, max(0, round(percent / 25) * 25))
+        return {
+            0: cls.P0,
+            25: cls.P25,
+            50: cls.P50,
+            75: cls.P75,
+            100: cls.P100,
+        }[rounded]
+
 
 class ConfidentialityLevel(models.TextChoices):
     PUBLIC = 'public', _('Public')
@@ -163,6 +185,23 @@ class Project(models.Model):
                 raise ValidationError(
                     {'country': _('The country must belong to the selected continent.')}
                 )
+        if self.status == ProjectStatus.ARCHIVED and self.computed_progress != Progress.P100:
+            becoming_archived = not self.pk
+            if self.pk:
+                previous_status = (
+                    Project.objects.filter(pk=self.pk)
+                    .values_list('status', flat=True)
+                    .first()
+                )
+                becoming_archived = previous_status != ProjectStatus.ARCHIVED
+            if becoming_archived:
+                raise ValidationError(
+                    {
+                        'status': _(
+                            'A project can only be archived when task progress reaches 100%.'
+                        )
+                    }
+                )
 
     def save(self, *args, **kwargs):
         if self.work_location_id:
@@ -173,6 +212,30 @@ class Project(models.Model):
         elif self.country_id and not self.continent_id:
             self.continent_id = self.country.continent_id
         super().save(*args, **kwargs)
+
+    def get_task_progress_percents(self):
+        """Numeric progress values from this project's tasks and sub-tasks."""
+        percents = []
+        for task in self.tasks.all():
+            percents.append(Progress.to_percent(task.progress))
+            for subtask in task.subtasks.all():
+                percents.append(Progress.to_percent(subtask.progress))
+        return percents
+
+    @property
+    def computed_progress(self):
+        """Average task progress mapped to the nearest progress level."""
+        percents = self.get_task_progress_percents()
+        if not percents:
+            return Progress.P0
+        average = sum(percents) / len(percents)
+        return Progress.from_percent(average)
+
+    def sync_progress_from_tasks(self, save=True):
+        """Persist task-based progress on the project record."""
+        self.progress = self.computed_progress
+        if save:
+            self.save(update_fields=['progress', 'updated_at'])
 
 
 class Task(models.Model):
@@ -227,3 +290,83 @@ class Task(models.Model):
                         )
                     }
                 )
+
+    @property
+    def duration_days(self):
+        if self.start_date and self.end_date:
+            return (self.end_date - self.start_date).days + 1
+        return None
+
+    @property
+    def progress_level(self):
+        return self.progress.replace('%', '')
+
+
+class SubTask(models.Model):
+    """Sub-task under a project task — can have its own responsible."""
+
+    task = models.ForeignKey(
+        Task,
+        on_delete=models.CASCADE,
+        related_name='subtasks',
+        verbose_name=_('parent task'),
+    )
+    title = models.CharField(_('title'), max_length=255)
+    description = models.TextField(_('description'), blank=True)
+    start_date = models.DateField(_('start date'), null=True, blank=True)
+    end_date = models.DateField(_('end date'), null=True, blank=True)
+    progress = models.CharField(
+        _('progress'),
+        max_length=10,
+        choices=Progress.choices,
+        default=Progress.P0,
+    )
+    responsible = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='assigned_subtasks',
+        verbose_name=_('responsible'),
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _('sub-task')
+        verbose_name_plural = _('sub-tasks')
+        ordering = ['start_date', 'title']
+
+    def __str__(self):
+        return f'{self.title} ({self.task.title})'
+
+    @property
+    def project(self):
+        return self.task.project
+
+    @property
+    def duration_days(self):
+        if self.start_date and self.end_date:
+            return (self.end_date - self.start_date).days + 1
+        return None
+
+    @property
+    def progress_level(self):
+        return self.progress.replace('%', '')
+
+    def clean(self):
+        super().clean()
+        if self.start_date and self.end_date and self.end_date < self.start_date:
+            raise ValidationError({'end_date': _('End date must be after start date.')})
+        if self.responsible_id and self.task_id:
+            if not self.task.project.members.filter(pk=self.responsible_id).exists():
+                raise ValidationError(
+                    {
+                        'responsible': _(
+                            'The responsible person must be part of this project team.'
+                        )
+                    }
+                )
+
+

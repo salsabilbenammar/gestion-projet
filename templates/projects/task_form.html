@@ -1,23 +1,93 @@
 {% extends "layouts/base.html" %}
-{% load crispy_forms_tags %}
+{% load crispy_forms_tags static %}
 
 {% block title %}{{ title }} — LEONI{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-lg-7">
+  <div class="col-lg-10">
     <div class="card card-soft">
       <div class="card-body p-4">
         <h1 class="h4 mb-1">{{ title }}</h1>
         <p class="text-muted small mb-4">
-          The responsible person must belong to the project team
-          <strong>{{ project.name }}</strong>
-          ({{ project.members.count }} member(s)).
+          {% if can_edit_responsible|default:True %}
+            The responsible person must belong to the project team
+            <strong>{{ project.name }}</strong>
+            ({{ project.members.count }} member(s)).
+          {% else %}
+            You can edit your assigned task and manage its sub-tasks for project
+            <strong>{{ project.name }}</strong>.
+          {% endif %}
         </p>
-        <form method="post" novalidate>
+        <form method="post" novalidate id="taskForm">
           {% csrf_token %}
-          {{ form|crispy }}
-          <div class="d-flex gap-2 mt-3">
+
+          <section class="mb-4">
+            <h2 class="h5 mb-3">Main task</h2>
+            <div class="row g-3">
+              <div class="col-12">
+                {{ form.title|as_crispy_field }}
+              </div>
+              <div class="col-12">
+                {{ form.description|as_crispy_field }}
+              </div>
+              <div class="col-md-4">
+                {{ form.start_date|as_crispy_field }}
+              </div>
+              <div class="col-md-4">
+                {{ form.end_date|as_crispy_field }}
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Duration (days)</label>
+                <input
+                  type="text"
+                  id="taskDurationDisplay"
+                  class="form-control js-duration-display"
+                  readonly
+                  placeholder="Auto-calculated"
+                  value="{% if object and object.duration_days %}{{ object.duration_days }}{% endif %}"
+                >
+                <div class="form-text">Calculated automatically from start and end dates.</div>
+              </div>
+              <div class="col-md-6">
+                {{ form.progress|as_crispy_field }}
+              </div>
+              <div class="col-md-6">
+                {{ form.responsible|as_crispy_field }}
+              </div>
+            </div>
+          </section>
+
+          {% if can_manage_subtasks and subtask_formset %}
+          <section class="subtasks-section">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+              <div>
+                <h2 class="h5 mb-1">Sub-tasks</h2>
+                <p class="text-muted small mb-0">
+                  Split this task into sub-tasks and assign each one to a team member.
+                </p>
+              </div>
+              <button type="button" class="btn btn-outline-success btn-sm" id="addSubtaskBtn">
+                + Add sub-task
+              </button>
+            </div>
+
+            {{ subtask_formset.management_form }}
+            <div id="subtaskFormsetBody">
+              {% for subform in subtask_formset %}
+              {% include "projects/_subtask_form_row.html" with subform=subform can_delete=subtask_formset.can_delete %}
+              {% endfor %}
+            </div>
+
+            <template id="subtaskEmptyFormTemplate">
+              {% with subform=subtask_formset.empty_form %}
+              {% include "projects/_subtask_form_row.html" with subform=subform can_delete=subtask_formset.can_delete %}
+              {% endwith %}
+            </template>
+          </section>
+          {% endif %}
+
+          <div class="d-flex gap-2 mt-4">
             <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
             <a href="{% url 'projects:project_tasks' project.pk %}" class="btn btn-outline-secondary">Cancel</a>
           </div>
@@ -26,4 +96,11 @@
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/task_duration.js' %}"></script>
+{% if can_manage_subtasks and subtask_formset %}
+<script src="{% static 'js/subtask_formset.js' %}"></script>
+{% endif %}
 {% endblock %}

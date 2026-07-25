@@ -3,66 +3,171 @@
 {% block title %}Tasks — {{ project.name }} — LEONI{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-start mb-4 gap-3 flex-wrap">
-  <div>
-    <h1 class="h3 mb-1">Tasks</h1>
-    <p class="text-muted mb-0">{{ project.name }}</p>
+<div class="page-header page-header--split">
+  <div class="page-header-main">
+    <p class="page-eyebrow">{{ project.name }}</p>
+    <h1 class="page-title">Tasks</h1>
+    <p class="page-lead">Manage tasks and sub-tasks for this project.</p>
   </div>
   <div class="d-flex gap-2 flex-wrap">
     {% if user.is_admin %}
-      <a href="{% url 'projects:task_create' project.pk %}" class="btn btn-success">+ New task</a>
+      <a href="{% url 'projects:task_create' project.pk %}" class="btn btn-primary">+ New task</a>
     {% endif %}
-    <a href="{% url 'projects:task_list' %}" class="btn btn-outline-secondary">All projects</a>
-    <a href="{% url 'projects:project_detail' project.pk %}" class="btn btn-outline-secondary">Project details</a>
+    <a href="{% url 'projects:my_tasks' %}" class="btn btn-outline-secondary">My Tasks</a>
+    <a href="{% url 'projects:project_list' %}" class="btn btn-outline-secondary">All projects</a>
   </div>
 </div>
 
-<div class="card card-soft">
-  <div class="card-body p-0">
-    <div class="table-responsive">
-      <table class="table table-hover mb-0 align-middle">
+<div class="panel-card">
+  <div class="panel-card-header">
+    <h2 class="panel-card-title">Task board</h2>
+  </div>
+  <div class="table-responsive data-table-wrap">
+    <table class="table data-table mb-0 align-middle">
         <thead>
           <tr>
+            <th style="width: 3rem;"></th>
             <th>Title</th>
             <th>Responsible</th>
             <th>Progress</th>
             <th>Start</th>
             <th>End</th>
+            <th>Duration</th>
             <th class="text-end">Actions</th>
           </tr>
         </thead>
         <tbody>
           {% for task in project.tasks.all %}
           <tr>
-            <td>{{ task.title }}</td>
+            <td class="text-center">{% include "projects/_progress_icon.html" with progress=task.progress %}</td>
+            <td><strong>{{ task.title }}</strong></td>
             <td>{{ task.responsible.full_name|default:"—" }}</td>
             <td>{{ task.progress }}</td>
             <td>{{ task.start_date|date:"d/m/Y"|default:"—" }}</td>
             <td>{{ task.end_date|date:"d/m/Y"|default:"—" }}</td>
+            <td>
+              {% if task.duration_days %}
+                {{ task.duration_days }} day{{ task.duration_days|pluralize }}
+              {% else %}
+                —
+              {% endif %}
+            </td>
             <td class="text-end text-nowrap">
               {% if user.is_admin %}
                 <a href="{% url 'projects:task_update' project.pk task.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
-                <a href="{% url 'projects:task_delete' project.pk task.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  data-bs-toggle="modal"
+                  data-bs-target="#deleteTaskModal"
+                  data-delete-url="{% url 'projects:task_delete' project.pk task.pk %}"
+                >
+                  Delete
+                </button>
               {% elif task.responsible_id == user.id %}
-                <a href="{% url 'projects:task_progress' project.pk task.pk %}" class="btn btn-sm btn-outline-warning">Update progress</a>
+                <a href="{% url 'projects:task_update' project.pk task.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
               {% else %}
                 <span class="text-muted small">Read only</span>
               {% endif %}
             </td>
           </tr>
+          {% for subtask in task.subtasks.all %}
+          <tr class="table-light">
+            <td class="text-center ps-4">{% include "projects/_progress_icon.html" with progress=subtask.progress %}</td>
+            <td class="ps-4">
+              <span class="text-muted small">↳ Sub-task:</span> {{ subtask.title }}
+              {% if subtask.description %}
+                <span class="text-muted small d-block">{{ subtask.description|truncatechars:80 }}</span>
+              {% endif %}
+            </td>
+            <td>{{ subtask.responsible.full_name|default:"—" }}</td>
+            <td>{{ subtask.progress }}</td>
+            <td>{{ subtask.start_date|date:"d/m/Y"|default:"—" }}</td>
+            <td>{{ subtask.end_date|date:"d/m/Y"|default:"—" }}</td>
+            <td>
+              {% if subtask.duration_days %}
+                {{ subtask.duration_days }} day{{ subtask.duration_days|pluralize }}
+              {% else %}
+                —
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              {% if user.is_admin %}
+                <a href="{% url 'projects:subtask_update' project.pk task.pk subtask.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+              {% elif subtask.responsible_id == user.id %}
+                <a href="{% url 'projects:subtask_update' project.pk task.pk subtask.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+              {% else %}
+                <span class="text-muted small">Read only</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
           {% empty %}
           <tr>
-            <td colspan="6" class="text-center text-muted py-4">
-              No tasks for this project.
-              {% if user.is_admin %}
-                <a href="{% url 'projects:task_create' project.pk %}">Create the first task</a>
-              {% endif %}
+            <td colspan="8">
+              <div class="empty-state">
+                <p class="empty-state-title">No tasks yet</p>
+                <p class="mb-0">
+                  {% if user.is_admin %}
+                    <a href="{% url 'projects:task_create' project.pk %}">Create the first task</a>
+                  {% else %}
+                    No tasks have been assigned on this project.
+                  {% endif %}
+                </p>
+              </div>
             </td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block modals %}
+{% if user.is_admin %}
+<div
+  class="modal fade"
+  id="deleteTaskModal"
+  tabindex="-1"
+  aria-labelledby="deleteTaskModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content delete-alert-card">
+      <div class="modal-body p-4 text-center">
+        <h2 class="h4 text-danger mb-3" id="deleteTaskModalLabel">Delete task</h2>
+        <p class="mb-4">Are you sure you want to delete this task?</p>
+        <form id="deleteTaskForm" method="post" action="">
+          {% csrf_token %}
+          <div class="d-flex gap-2 justify-content-center">
+            <button type="submit" class="btn btn-danger">Yes, delete</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if user.is_admin %}
+<script>
+  (function () {
+    const modal = document.getElementById('deleteTaskModal');
+    if (!modal) return;
+
+    modal.addEventListener('show.bs.modal', function (event) {
+      const button = event.relatedTarget;
+      if (!button) return;
+      document.getElementById('deleteTaskForm').action =
+        button.getAttribute('data-delete-url') || '';
+    });
+  })();
+</script>
+{% endif %}
 {% endblock %}

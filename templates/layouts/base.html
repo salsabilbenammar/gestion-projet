@@ -7,12 +7,14 @@
   <title>{% block title %}LEONI Project Hub{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/premium.css' %}">
   {% block extra_css %}{% endblock %}
 </head>
 <body class="{% if user.is_authenticated and user.is_admin %}layout-admin{% elif user.is_authenticated %}layout-user{% endif %}">
+<div class="app-mesh" aria-hidden="true"></div>
 
 {% if user.is_authenticated and user.is_admin %}
   <aside class="admin-sidebar">
@@ -36,7 +38,7 @@
         Project Overview
       </a>
       <a
-        href="{% url 'projects:project_create' %}"
+        href="{% if current_project %}{% url 'projects:project_update' current_project.pk %}{% else %}{% url 'projects:project_create' %}{% endif %}"
         class="sidebar-link{% if request.resolver_match.url_name == 'project_create' or request.resolver_match.url_name == 'project_update' %} is-active{% endif %}"
       >
         <span class="sidebar-icon" aria-hidden="true">
@@ -45,7 +47,7 @@
         Project Order
       </a>
       <a
-        href="{% url 'projects:stakeholder_analysis_list' %}"
+        href="{% if current_project %}{% url 'projects:stakeholder_analysis' current_project.pk %}{% else %}{% url 'projects:stakeholder_analysis_list' %}{% endif %}"
         class="sidebar-link{% if 'stakeholder_analysis' in request.resolver_match.url_name %} is-active{% endif %}"
       >
         <span class="sidebar-icon" aria-hidden="true">
@@ -54,8 +56,17 @@
         Stakeholder Analysis
       </a>
       <a
-        href="{% url 'projects:task_list' %}"
-        class="sidebar-link{% if request.resolver_match.url_name == 'task_list' or request.resolver_match.url_name == 'project_tasks' or request.resolver_match.url_name == 'task_create' or request.resolver_match.url_name == 'task_update' or request.resolver_match.url_name == 'task_delete' or request.resolver_match.url_name == 'task_progress' %} is-active{% endif %}"
+        href="{% url 'projects:my_tasks' %}"
+        class="sidebar-link{% if request.resolver_match.url_name == 'my_tasks' %} is-active{% endif %}"
+      >
+        <span class="sidebar-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><path d="M9 11l2 2 4-4"/></svg>
+        </span>
+        My Tasks
+      </a>
+      <a
+        href="{% if current_project %}{% url 'projects:project_tasks' current_project.pk %}{% else %}{% url 'projects:task_list' %}{% endif %}"
+        class="sidebar-link{% if request.resolver_match.url_name == 'task_list' or request.resolver_match.url_name == 'project_tasks' or request.resolver_match.url_name == 'task_create' or request.resolver_match.url_name == 'task_update' or request.resolver_match.url_name == 'task_delete' or request.resolver_match.url_name == 'task_progress' or request.resolver_match.url_name == 'subtask_update' %} is-active{% endif %}"
       >
         <span class="sidebar-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -105,18 +116,34 @@
   </aside>
   <div class="admin-main">
     <header class="admin-topbar">
-      <strong>Admin workspace</strong>
-      <span class="admin-topbar-badge">LEONI Wiring Systems</span>
+      <div class="admin-topbar-left">
+        {% if current_project %}
+          <span class="admin-topbar-project">
+            Active project:
+            <a href="{% url 'projects:project_update' current_project.pk %}">{{ current_project.name }}</a>
+          </span>
+        {% endif %}
+      </div>
+      <div class="admin-topbar-right">
+        <span class="admin-topbar-badge">LEONI Wiring Systems</span>
+      </div>
     </header>
     <main class="admin-content">
 {% elif user.is_authenticated %}
-  <nav class="navbar navbar-expand-lg user-navbar mb-4">
+  <nav class="navbar navbar-expand-lg user-navbar mb-0">
     <div class="container">
       <a class="navbar-brand" href="{% url 'projects:project_list' %}">LEONI</a>
-      <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-        <a class="nav-link" href="{% url 'projects:project_list' %}">Project Overview</a>
-        <a class="nav-link" href="{% url 'accounts:profile' %}">My profile</a>
-        <span class="nav-link disabled small">{{ user.full_name }}</span>
+      <div class="navbar-nav ms-auto user-nav-actions">
+        <a class="nav-link" href="{% url 'projects:project_list' %}">Projects</a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'my_tasks' %} active{% endif %}" href="{% url 'projects:my_tasks' %}">My Tasks</a>
+        {% if current_project %}
+          <a class="nav-link" href="{% url 'projects:project_tasks' current_project.pk %}">Tasks</a>
+        {% endif %}
+        <a class="nav-link" href="{% url 'accounts:profile' %}">Profile</a>
+        <span class="user-nav-chip">
+          <span class="user-avatar" aria-hidden="true">{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}</span>
+          <span class="user-nav-chip-name">{{ user.full_name }}</span>
+        </span>
         <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
           {% csrf_token %}
           <button type="submit" class="btn btn-sm btn-outline-light">Log out</button>
@@ -124,18 +151,20 @@
       </div>
     </div>
   </nav>
-  <main class="container pb-5">
+  <main class="container pb-5 pt-4">
 {% else %}
   <main class="container py-5">
 {% endif %}
 
       {% if messages %}
-        {% for message in messages %}
-          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-          </div>
-        {% endfor %}
+        <div class="flash-messages">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        </div>
       {% endif %}
 
       {% block content %}{% endblock %}
@@ -146,6 +175,8 @@
 {% else %}
   </main>
 {% endif %}
+
+{% block modals %}{% endblock %}
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   {% block extra_js %}{% endblock %}
