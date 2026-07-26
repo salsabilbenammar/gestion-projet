@@ -1131,3 +1131,74 @@ body.layout-user {
     display: none;
   }
 }
+
+/* ===== Password strength (user create) ===== */
+.password-strength-panel {
+  margin: 0.75rem 0 1.25rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border-soft, #e2e8f0);
+  border-radius: var(--radius-md, 0.75rem);
+  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+}
+
+.password-strength-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.password-strength-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--leoni-blue, #002d72);
+}
+
+.password-strength-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.password-strength-rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.password-strength-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: #64748b;
+}
+
+.password-strength-rule.is-valid {
+  color: #166534;
+  font-weight: 600;
+}
+
+.password-strength-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #64748b;
+}
+
+.password-strength-rule.is-valid .password-strength-icon {
+  background: #dcfce7;
+  color: #166534;
+}
+

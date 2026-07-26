@@ -48,6 +48,25 @@ XAMPP : démarrer **MySQL** avant.
 
 Page d'accueil = login LEONI : http://127.0.0.1:8000/
 
+## E-mails (Gmail SMTP)
+
+Lorsqu'un projet passe au statut **Archived** (Achevé, 100 %), un e-mail est envoyé automatiquement à chaque membre affecté au projet.
+
+Configurez `.env` (copie de `.env.example`) :
+
+```env
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=salsabil.benammarr@gmail.com
+EMAIL_HOST_PASSWORD=votre-mot-de-passe-application-gmail
+DEFAULT_FROM_EMAIL=salsabil.benammarr@gmail.com
+```
+
+Utilisez un [mot de passe d'application Google](https://myaccount.google.com/apppasswords), pas le mot de passe du compte.
+
+Pour les tests locaux sans envoi réel : `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`
+
 ## Rôles
 
 | Rôle | Droits |

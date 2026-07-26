@@ -1,0 +1,18 @@
+Dear {{ recipient.first_name }} {{ recipient.last_name }},
+
+We are pleased to inform you that the following project has been marked as completed (Archived) in {{ site_name }}:
+
+Project: {{ project.name }}
+Status: Completed (Archived)
+Progress: 100%
+
+Thank you for your contribution to this project. All deliverables have reached full completion.
+
+You are receiving this message because you are assigned to this project team. No further action is required unless instructed by your project manager.
+
+Best regards,
+LEONI Project Hub
+{{ site_name }}
+
+---
+This is an automated notification. Please do not reply to this email.

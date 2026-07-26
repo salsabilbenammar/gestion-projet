@@ -32,4 +32,7 @@
 
 {% block extra_js %}
 <script src="{% static 'js/department_poste.js' %}"></script>
+{% if not user_obj %}
+<script src="{% static 'js/password_strength.js' %}"></script>
+{% endif %}
 {% endblock %}

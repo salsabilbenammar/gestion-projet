@@ -82,6 +82,11 @@ class CascadeFormMixin:
 class UserCreateForm(CascadeFormMixin, UserCreationForm):
     """Create form: role is forced to User and is not exposed in the form."""
 
+    PASSWORD_HELP = (
+        'Use at least 8 characters including uppercase, lowercase, a number, and a symbol. '
+        'Avoid names or email parts.'
+    )
+
     class Meta:
         model = User
         fields = (
@@ -110,6 +115,16 @@ class UserCreateForm(CascadeFormMixin, UserCreationForm):
             'password1': 'Password',
             'password2': 'Password confirmation',
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        password_attrs = {
+            'autocomplete': 'new-password',
+            'class': 'form-control js-password-field',
+        }
+        self.fields['password1'].widget.attrs.update(password_attrs)
+        self.fields['password2'].widget.attrs.update(password_attrs)
+        self.fields['password1'].help_text = self.PASSWORD_HELP
 
     def save(self, commit=True):
         user = super().save(commit=False)

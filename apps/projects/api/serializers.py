@@ -2,6 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model
 
 from apps.projects.models import Project, Task, Progress, ProjectStatus
+from apps.projects.services import notify_project_completed
 
 User = get_user_model()
 
@@ -97,3 +98,9 @@ class ProjectSerializer(serializers.ModelSerializer):
                     }
                 )
         return attrs
+
+    def update(self, instance, validated_data):
+        previous_status = instance.status
+        instance = super().update(instance, validated_data)
+        notify_project_completed(instance, previous_status)
+        return instance

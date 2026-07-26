@@ -26,6 +26,7 @@ from .forms import (
     SubTaskFormSet,
 )
 from .models import Project, Task, SubTask, ProjectStatus, Progress
+from .services import notify_project_completed
 
 ACCESS_DENIED_MODIFY = 'You do not have access to modify this.'
 
@@ -233,9 +234,15 @@ class ProjectUpdateView(LoginRequiredMixin, UpdateView):
         return reverse('projects:project_update', kwargs={'pk': self.object.pk})
 
     def form_valid(self, form):
-        previous_status = self.object.status
+        previous_status = (
+            Project.objects.filter(pk=self.object.pk)
+            .values_list('status', flat=True)
+            .first()
+        )
         messages.success(self.request, 'Project Order saved.')
         response = super().form_valid(form)
+        if previous_status is not None:
+            notify_project_completed(self.object, previous_status)
         if (
             previous_status != ProjectStatus.ARCHIVED
             and self.object.status == ProjectStatus.ARCHIVED

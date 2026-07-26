@@ -110,6 +110,24 @@ ADMIN_FIRST_NAME = os.getenv('ADMIN_FIRST_NAME', 'Admin')
 ADMIN_LAST_NAME = os.getenv('ADMIN_LAST_NAME', 'LEONI')
 
 # ---------------------------------------------------------------------------
+# Email (Gmail SMTP)
+# ---------------------------------------------------------------------------
+EMAIL_BACKEND = os.getenv(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.smtp.EmailBackend',
+)
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() in ('1', 'true', 'yes')
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = os.getenv(
+    'DEFAULT_FROM_EMAIL',
+    EMAIL_HOST_USER or 'noreply@leoni.com',
+)
+PROJECT_HUB_NAME = os.getenv('PROJECT_HUB_NAME', 'LEONI Project Hub')
+
+# ---------------------------------------------------------------------------
 # i18n / static
 # ---------------------------------------------------------------------------
 LANGUAGE_CODE = 'en-us'
